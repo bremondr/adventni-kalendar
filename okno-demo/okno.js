@@ -473,6 +473,7 @@
         g += `<path d="M${f1(px)},${f1(py)} l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * 0.8)}" stroke="${greens[light]}" stroke-width="${f1(2.2 + rand() * 1.6)}" stroke-linecap="round"/>`;
       }
       let dec = "";
+      g += `<ellipse cy="${TUBE * 0.62}" rx="${TUBE * 0.95}" ry="${TUBE * 0.45}" fill="#07180e" opacity=".42"/>`;
       const dx = (rand() - 0.5) * 8, dy = -TUBE * 0.45;
       if (i % 4 === 0) {
         dec += `<g fill="#c0282f"><circle cx="${f1(dx)}" cy="${f1(dy)}" r="3.8"/><circle cx="${f1(dx + 5)}" cy="${f1(dy - 3)}" r="3.3"/><circle cx="${f1(dx - 4.5)}" cy="${f1(dy - 3.6)}" r="3"/></g><circle cx="${f1(dx - 1)}" cy="${f1(dy - 1.4)}" r="1.1" fill="#ff9a8c"/>`;
@@ -502,7 +503,7 @@
         <rect x="-4.6" y="${-h + 2}" width="2" height="${h - 5}" rx="1" fill="#fff" opacity=".28"/>
         <ellipse cx="0" cy="${-h}" rx="7.5" ry="2.5" fill="#e65a52"/>
         ${isLit ? `<ellipse cx="0" cy="${-h}" rx="3.6" ry="1.1" fill="#ffd9a0" opacity=".85"/><path d="M-7.5,${-h} v9 q0,3 2,0 v-8Z M3.5,${-h + 1} v14 q0,3 2.2,0 v-14Z" fill="#f08478" opacity=".9"/>` : ""}
-        <path d="M0,${-h} L0.5,${-h - 5}" stroke="#1d1410" stroke-width="1.2"/></g>`;
+        <path d="M0,${-h} L0.5,${-h - 5}" stroke="${isLit ? "#1d1410" : "#f3eee2"}" stroke-width="${isLit ? 1.2 : 1.6}" stroke-linecap="round"/></g>`;
       if (i === 0 || i === 3) candlesB += cdl; else candlesF += cdl;
       if (isLit) {
         const top = y - (h + 5) * s;
@@ -515,7 +516,8 @@
       }
     });
     return `
-      <ellipse cx="180" cy="510" rx="142" ry="54" fill="#000" opacity=".32"/>
+      <ellipse cx="180" cy="${CY + 22}" rx="${RX + 4}" ry="${RY + 3}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="44"/>
+      <ellipse cx="180" cy="${CY + 17}" rx="${RX + 2}" ry="${RY + 1}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="30"/>
       ${blobsBack}${candlesB}${blobsFront}${candlesF}
       <g transform="translate(180,527) scale(1.2)"><path d="M0,0 L-11,17 L-5,15 L0,20 M0,0 L11,17 L5,15 L0,20" fill="#8f1d24" stroke="#8f1d24" stroke-width="1.5" stroke-linejoin="round"/><path d="M0,0 C-20,-16 -30,5 -12,7 C-6,7 -2,3 0,0 C2,3 6,7 12,7 C30,5 20,-16 0,0Z" fill="#c0282f"/><path d="M-14,-3 C-12,-7 -8,-6 -5,-3 M14,-3 C12,-7 8,-6 5,-3" stroke="#ff8f84" stroke-width="1.2" fill="none" opacity=".7"/><circle r="3.8" fill="#d6454a"/><circle cx="-1" cy="-1" r="1.2" fill="#ff9a8c"/></g>
       <ellipse cx="180" cy="470" rx="190" ry="120" fill="url(#roomG)" opacity="${0.18 + lit * 0.12}"/>
@@ -554,13 +556,13 @@
     <path d="M75,444 L285,444 L340,596 L20,596Z" fill="none" stroke="#b02a30" stroke-opacity=".35" stroke-width="1"/>
     <path d="${Array.from({ length: 36 }, (_, i) => `M${f1(2 + i * 9.9)},612 v6`).join("")}" stroke="#ece1c8" stroke-opacity=".5" stroke-width="1.4"/>
     <g transform="translate(178,598)" opacity=".9"><path d="M-30,0 q15,-8 30,0 q15,8 30,0" fill="none" stroke="#2f6a40" stroke-width="3" stroke-linecap="round"/><g fill="#c0282f"><circle cx="-12" cy="-2" r="2.6"/><circle cx="-8" cy="1" r="2.4"/><circle cx="14" cy="1" r="2.6"/></g></g>
-    <g transform="translate(58,596)">
-      <ellipse cx="0" cy="3" rx="34" ry="9" fill="#000" opacity=".3"/><ellipse cx="0" cy="0" rx="33" ry="9" fill="#d9d2c4"/><ellipse cx="0" cy="-1" rx="26" ry="6.4" fill="#efe9dd"/>
+    <g transform="translate(62,572) scale(.82)">
+      <ellipse cx="0" cy="5" rx="36" ry="10" fill="#000" opacity=".5"/><ellipse cx="0" cy="0" rx="33" ry="9" fill="#d9d2c4"/><ellipse cx="0" cy="-1" rx="26" ry="6.4" fill="#efe9dd"/>
       <g fill="#b9763a"><circle cx="-12" cy="-3" r="6.5"/><circle cx="4" cy="-4" r="6.5"/><circle cx="16" cy="-1.5" r="5.5"/><circle cx="-2" cy="1" r="5.5"/></g>
       <g fill="#e1a05c"><circle cx="-13" cy="-4.5" r="3.2"/><circle cx="3" cy="-5.5" r="3.2"/><circle cx="15" cy="-3" r="2.6"/></g>
     </g>
-    <g transform="translate(304,598)">
-      <ellipse cx="0" cy="5" rx="20" ry="6" fill="#000" opacity=".3"/>
+    <g transform="translate(290,578)">
+      <ellipse cx="0" cy="5" rx="26" ry="8" fill="#000" opacity=".5"/><ellipse cx="0" cy="3" rx="22" ry="6" fill="#e6e0d3"/><ellipse cx="0" cy="2" rx="17" ry="4.2" fill="#f4efe4"/>
       <path d="M-13,-26 H13 V-2 Q13,4 0,4 Q-13,4 -13,-2Z" fill="#cfd8dc"/>
       <path d="M13,-21 q11,0 11,9 q0,8 -11,8" fill="none" stroke="#cfd8dc" stroke-width="3.4"/>
       <ellipse cx="0" cy="-26" rx="13" ry="3.6" fill="#5a3320"/><ellipse cx="0" cy="-26.4" rx="10" ry="2.4" fill="#7c4a2e"/>
