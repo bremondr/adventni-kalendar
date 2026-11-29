@@ -67,10 +67,56 @@ Letos jsou **všechny hry z Godotu 4** (web export). Kalendář hru ukáže v ok
 - `Project > Export > Web`, **vypni „Thread Support“** (jednovláknový export). GitHub Pages neumí
   posílat hlavičky COOP/COEP, které vícevláknový export potřebuje, a hra by se nespustila.
 - **Bez GDExtension** (ty by vyžadovaly vlákna).
-- Nespoléhej na pevné rozlišení: nastav v projektu roztažení (`Stretch Mode`, např. `canvas_items`,
-  aspect `keep`). Okno v kalendáři má poměr zhruba 8:5; hra s jiným poměrem funguje (kolem ní budou
-  černé okraje), ale nejlíp vypadá hra, která mu odpovídá. Hra by měla fungovat i na užším okně.
+- Základní rozlišení hry je **640×360** (16:9) a kalendář ji ukazuje v celočíselném násobku; nastavení
+  v Godotu je v kapitole „Velikost hry“ hned níže.
 - Ovládání z klávesnice a myši, ideálně i dotyk.
+
+### Velikost hry
+
+**Základní rozměr okna hry je 640×360 (16:9).** Kalendář hru zobrazí v celočíselném násobku k
+(k × 640 × k × 360) a vybere největší, který se vejde na obrazovku, takže pixel art zůstane ostrý:
+
+| Obrazovka (CSS px, zoom 100 %) | hra v okně dne | hra na celou obrazovku |
+| --- | --- | --- |
+| 1920×1080 | 2× (1280×720) | 3× (1920×1080) |
+| 1920×1200 | 2× (1280×720) | 3× (1920×1080), nahoře a dole černý pruh |
+| 2560×1440 | 3× (1920×1080) | 4× (2560×1440) |
+| 1366×768 | 1× (640×360) | 2× (1280×720) |
+| telefon na výšku | plynule zmenšená, stále 16:9 | – (iPhone fullscreen neumí) |
+
+Okno dne se podle toho roztáhne (na 1920×1080 se do okna vejde 1280×720; na větších obrazovkách víc).
+Kolem hry je černo. Když se neceločíselný násobek nevejde ani jednou (telefon, úzké okno), hra se zmenší
+plynule se zachováním poměru 16:9. Na displejích se zoomem 125 % nebo 150 % se násobek počítá ve
+fyzických pixelech (jinak by se pixely rozmazaly), takže hra může být o chlup menší než dostupné místo.
+
+**Tlačítko „Celá obrazovka“** pod hrou přepne na celou obrazovku (zpět tlačítkem nebo klávesou Esc);
+platí tentýž násobek vůči rozměru obrazovky. Tlačítko se nezobrazí, kde to prohlížeč neumí (iPhone).
+Zavření okna dne celou obrazovku ukončí. Po přepnutí tam i zpět se klávesnice vrací do hry.
+
+**Co nastavit v Godotu** (`Project > Project Settings`, zapni „Advanced Settings“):
+
+- `Display > Window > Size > Viewport Width` = **640**, `Viewport Height` = **360**.
+- `Display > Window > Stretch > Mode` = **`canvas_items`** (nebo `viewport` pro čistý pixel art bez
+  vyhlazení; u `canvas_items` nastav textury na `Nearest`), `Aspect` = **`keep`**,
+  `Scale Mode` = **`integer`** (od Godotu 4.3, je i v 4.7.2). S ním Godot sám vykreslí hru v největším
+  celém násobku a zbytek nechá černý; kalendář mu dává přesně celočíselný násobek, takže je ostrá i bez
+  černých okrajů.
+- Plátno se v exportu přizpůsobí oknu: v `GODOT_CONFIG` v `index.html` je `"canvasResizePolicy":2`
+  (Adaptive, výchozí v Godotu 4.x, hra 1 ji tak má) a stránka má `#canvas` na celé okno. Hra tedy vyplní
+  iframe, jehož velikost nastavuje kalendář. **Nic v exportu nastavovat ani upravovat nemusíš** (a
+  `index.html` neupravuj).
+- Hru nech reagovat na změnu velikosti (to dělá stretch sám); neukládej si velikost okna napevno.
+
+**Celá obrazovka z Godotu** (`DisplayServer.window_set_mode(WINDOW_MODE_FULLSCREEN)` nebo klávesa v
+tvé hře): iframe má `allow="fullscreen"`, takže to funguje a hra se roztáhne přes celou obrazovku
+v prohlížeči (stejným Fullscreen API, jen bez našeho pravidla velikosti: plátno vyplní celou obrazovku,
+s `Scale Mode = integer` dopočítá Godot násobek sám). Funguje to ale jen po kliknutí nebo stisku klávesy
+hráče (pravidlo prohlížečů), ne při startu hry. **Doporučení:** vlastní tlačítko na fullscreen ve hře
+nedělej, použije se to z kalendáře (hráč ho tak najde na stejném místě u všech her). Pokud ho přesto máš,
+je to v pořádku; Esc a návrat zvládne prohlížeč. Při přepnutí z Godotu se tlačítko v kalendáři nezmění
+(je to jiný prvek než ten, který je v celé obrazovce).
+
+**Zástupná hra** (`index.html` s nápisem „Zástupná hra dne N“) se v okně jen vystředí; rozměr nemění.
 
 ### Kam exportovat
 

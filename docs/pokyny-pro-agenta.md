@@ -48,6 +48,31 @@ Size: an export is about 40 MB of `.wasm` per game, so 24 games are roughly 1 GB
 the size of `games/` and warns above 700 MB in total or 90 MB for one file (GitHub rejects files over
 100 MB). Warnings are not errors.
 
+### Game size and full screen
+
+- Base size of a game window is **640x360** (16:9). `gamesize.js` (`GameSize.pickGameScale(availW, availH, dpr)`, a
+  pure function, tested by `tests/gamesize-test.html`) picks the size; `updateGameSize()` in `calendar.js` applies it by
+  setting `--game-w`, `--game-h` (game panel and iframe) and `--dialog-w` on `#dayModal`. The dialog grows with the game.
+- Rule: count the multiple k in **device pixels**: `x = min(availW*dpr/640, availH*dpr/360)`; if `x >= 1` then
+  `k = floor(x)` and the CSS size is `k*640/dpr` (every game pixel is a whole number of device pixels, so it stays
+  sharp at dpr 1.25 or 1.5; 1280 CSS px at dpr 1.25 holds 2.5x, so 2x = 1024 CSS px is shown). If `x < 1` (phone, narrow
+  window) the game shrinks smoothly, keeping 16:9. Guard `MIN_FILL = 0.5`: a sharp size filling less than that share of
+  the room would be refused; floor(x)/x > 0.5 for x >= 1, so it never fires by default. Do not change the base size.
+- Room = viewport minus dialog margin (16), body padding, header, input row, toolbar and replay link (`dialogChromeHeight`;
+  the wrong-password hint is absolutely positioned in the body padding so it never changes the size). Recomputed on open, `resize`, `visualViewport` resize, dpr change
+  (`matchMedia` resolution query) and `fullscreenchange`.
+- Full screen: the button `#fullscreenGame` calls `requestFullscreen` on `.game-shell` (the wrapper of the iframe, not
+  the iframe), then `updateGameSize()` uses `innerWidth/innerHeight` and sets the variables on the shell. The button is hidden
+  when `document.fullscreenEnabled` is false; it has `aria-pressed` and its text switches ("Celá obrazovka" /
+  "Zavřít celou obrazovku"). After `fullscreenchange` focus returns to the iframe. `teardownGame()` exits full screen
+  before removing the iframe. A game calling Godot's own fullscreen works too (`allow="fullscreen"`); the button state
+  is not synced with that, by design.
+- Godot side (see `pro-honzu.md`): Viewport 640x360, stretch mode `canvas_items`/`viewport`, aspect `keep`, scale mode
+  `integer`; the export's `canvasResizePolicy` 2 (Adaptive, the default; day 1 has it) makes the canvas fill the
+  iframe, so nothing in the export needs changing. Placeholder stubs are just centred.
+- Test the pure function: `msedge --headless --dump-dom file:///<repo>/tests/gamesize-test.html` and look for
+  `<title>PASS`. Real full screen cannot be automated in Chrome/Edge via CDP (no user activation); check by hand.
+
 ### Shared engine (on since day 1)
 
 Godot exports of the same version and template carry a byte-identical engine (`.js`, `.wasm`, two
