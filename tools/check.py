@@ -12,6 +12,7 @@ Verifies that
   4. nothing from private/ is tracked by git (this repo is public),
   5. every localStorage/sessionStorage key in calendar.js contains the year,
   6. normalizePassword() in calendar.js matches a Python reference (when node is available).
+It also prints the size of games/ and warns (never fails) above 700 MB in total or 90 MB in one file.
 With --release it also requires that the date lock is on, and that every day open today
 (Prague time, or --through-day N) is complete and no longer a placeholder (placeholders.json),
 plus the finale from day 24. Days that are
@@ -32,7 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # also works with pyth
 import unlock  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "private", "node_modules", "TemplateData", "Build"}
+SKIP_DIRS = {".git", "private", "node_modules"}
+GAMES_WARN_TOTAL_MB = 700   # GitHub recommends staying under about 1 GB per repository / Pages site
+GAMES_WARN_FILE_MB = 90     # GitHub rejects files over 100 MB
 REF_RE = re.compile(r"""(?:href|src)\s*=\s*["']([^"'#?][^"']*)["']|url\(\s*["']?([^"')]+)["']?\s*\)""", re.I)
 problems = []
 
@@ -127,6 +130,23 @@ def check_content(through: int | None):
         print(f"  not ready yet, and not published yet: {', '.join(map(str, pending))}")
 
 
+def check_games_size():
+    """Print the size of games/ and warn when it gets close to GitHub's limits (warning only)."""
+    files = [p for p in (ROOT / "games").rglob("*") if p.is_file() and p.name != ".gitkeep"]
+    if not files:
+        return
+    sizes = {p: p.stat().st_size for p in files}
+    total = sum(sizes.values()) / 1e6
+    biggest = max(sizes, key=sizes.get)
+    big_mb = sizes[biggest] / 1e6
+    print(f"  games/: {total:.1f} MB in {len(files)} files; largest {biggest.relative_to(ROOT).as_posix()} ({big_mb:.1f} MB)")
+    if total > GAMES_WARN_TOTAL_MB:
+        print(f"  WARNING: games/ is {total:.0f} MB (over {GAMES_WARN_TOTAL_MB} MB); the repo and the Pages site should stay under about 1 GB")
+    for path, size in sorted(sizes.items(), key=lambda kv: -kv[1]):
+        if size / 1e6 > GAMES_WARN_FILE_MB:
+            print(f"  WARNING: {path.relative_to(ROOT).as_posix()} is {size / 1e6:.0f} MB (over {GAMES_WARN_FILE_MB} MB; GitHub rejects files over 100 MB)")
+
+
 def check_themes():
     text = (ROOT / "themes.js").read_text(encoding="utf-8-sig")
     found = re.findall(r'id:\s*"([^"]+)"\s*,\s*name:\s*(?:"[^"]*"|null)\s*,\s*startDay:\s*(\d+)', text)
@@ -209,6 +229,7 @@ def main() -> int:
     through = unlock.resolve(args.through_day) if args.release else None
     check_content(through)
     check_placeholders(through)
+    check_games_size()
     check_themes()
     check_private()
     check_storage_keys()
