@@ -27,6 +27,7 @@
   const GAP = 14;        // px between boards and around the tray
   const LABEL_H = 20;    // px for the "Obrázek N" label above a board
   const MAX_CELL = 120;  // px, largest piece on screen
+  const PAD = 4;         // px of room around everything, so the outlines drawn just outside a board are not clipped
   const NEAR = 0.6;      // a drop this many cells from the middle of a cell, outside every cell, still counts
 
   function mountPuzzle(container, options) {
@@ -115,12 +116,13 @@
     // ---- layout (CSS pixels) -------------------------------------------------------------
     function computeLayout() {
       const width = Math.max(240, Math.floor(container.clientWidth));
-      const perRow = width >= 880 ? opts.boards : Math.min(2, opts.boards);
-      const cell = Math.max(24, Math.min(MAX_CELL, Math.floor((width - GAP * (perRow - 1)) / (perRow * opts.cols))));
+      const inner = width - 2 * PAD;
+      const perRow = inner >= 880 ? opts.boards : Math.min(2, opts.boards);
+      const cell = Math.max(24, Math.min(MAX_CELL, Math.floor((inner - GAP * (perRow - 1)) / (perRow * opts.cols))));
       const boardW = cell * opts.cols, boardH = cell * opts.rows;
       const rowsOfBoards = Math.ceil(opts.boards / perRow);
       const used = perRow * boardW + (perRow - 1) * GAP;
-      const left = Math.floor((width - used) / 2);
+      const left = PAD + Math.floor((inner - used) / 2);
       const boards = [];
       for (let b = 0; b < opts.boards; b++) {
         const r = Math.floor(b / perRow), c = b % perRow;
@@ -128,19 +130,19 @@
       }
       let y = rowsOfBoards * (LABEL_H + boardH + GAP);
       const slot = cell + 6;
-      const trayCols = Math.max(1, Math.floor((width + 6) / slot));
-      const trayLeft = Math.floor((width - (trayCols * slot - 6)) / 2);
+      const trayCols = Math.max(1, Math.floor((inner + 6) / slot));
+      const trayLeft = PAD + Math.floor((inner - (trayCols * slot - 6)) / 2);
       const trayRows = Math.ceil(total / trayCols);
       const tray = { x: trayLeft, y: y + 8, cols: trayCols, slot, h: trayRows * slot };
       layout = { width, cell, boards, tray, solved: false };
       layout.height = y + 8 + tray.h + 4;
       if (solved) {
         // All four pictures big, in a column grid, no tray.
-        const per = width >= 880 ? 2 : 1;
-        const bw = Math.min(width, Math.floor((width - GAP * (per - 1)) / per));
+        const per = inner >= 880 ? 2 : 1;
+        const bw = Math.min(inner, Math.floor((inner - GAP * (per - 1)) / per));
         const bh = Math.round(bw * (opts.rows / opts.cols));
         layout.boards = boards.map((_, b) => ({
-          x: Math.floor((width - (per * bw + (per - 1) * GAP)) / 2) + (b % per) * (bw + GAP),
+          x: PAD + Math.floor((inner - (per * bw + (per - 1) * GAP)) / 2) + (b % per) * (bw + GAP),
           y: Math.floor(b / per) * (bh + GAP + LABEL_H) + LABEL_H, w: bw, h: bh,
         }));
         layout.cell = bw / opts.cols;
