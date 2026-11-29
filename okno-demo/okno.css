@@ -63,8 +63,8 @@ body {
 
 /* Controls in the bottom strip of the table, below the wreath. */
 .controls {
-  position: absolute; left: 0; right: 0; bottom: 2%;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.6cqw;
+  position: absolute; left: 0; right: 0; bottom: .8%;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1cqw;
   font-size: clamp(14px, 4.4cqw, 22px);
 }
 .skip { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; }

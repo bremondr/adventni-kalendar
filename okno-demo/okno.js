@@ -556,21 +556,40 @@
     <path d="M75,444 L285,444 L340,596 L20,596Z" fill="none" stroke="#b02a30" stroke-opacity=".35" stroke-width="1"/>
     <path d="${Array.from({ length: 36 }, (_, i) => `M${f1(2 + i * 9.9)},612 v6`).join("")}" stroke="#ece1c8" stroke-opacity=".5" stroke-width="1.4"/>
     <g transform="translate(178,598)" opacity=".9"><path d="M-30,0 q15,-8 30,0 q15,8 30,0" fill="none" stroke="#2f6a40" stroke-width="3" stroke-linecap="round"/><g fill="#c0282f"><circle cx="-12" cy="-2" r="2.6"/><circle cx="-8" cy="1" r="2.4"/><circle cx="14" cy="1" r="2.6"/></g></g>
-    <g transform="translate(60,578)">
-      <ellipse cx="0" cy="6" rx="42" ry="11" fill="#000" opacity=".5"/>
-      <ellipse cx="0" cy="2" rx="40" ry="10.5" fill="#d9d2c4"/><ellipse cx="0" cy="1" rx="33" ry="8" fill="#f1ebdf"/>
-      <g>
-        <g transform="translate(-24,0)"><circle r="6" fill="#e2b46e"/><circle r="2.4" fill="#b2252c"/><circle cx="-3" cy="-2.6" r=".7" fill="#fff"/><circle cx="3" cy="-2.6" r=".7" fill="#fff"/></g>
-        <g transform="translate(-9,-3)"><circle r="6" fill="#6a3e24"/><circle cx="-2" cy="-1.5" r="1" fill="#c8915a"/><circle cx="2.4" cy="1.4" r="1" fill="#c8915a"/><circle cx="1" cy="-3" r=".9" fill="#c8915a"/></g>
-        <g transform="translate(8,-3)"><path d="M-7,3 C-8,-6 5,-8 8,0 C3,-3 -3,-1 -7,3Z" fill="#f3e6c6"/><path d="M-5,0 C-2,-4 3,-4 5,-1" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/></g>
-        <g transform="translate(24,0)"><circle r="5.8" fill="#e8a2b2"/><circle cx="-2" cy="-1.5" r=".8" fill="#fff"/><circle cx="2" cy="1" r=".8" fill="#fff"/><circle cx="1.5" cy="-2.6" r=".8" fill="#fff"/></g>
-        <g transform="translate(-16,-9)"><path d="M0,-6 L1.7,-1.8 L6.4,-1.6 L2.7,1.4 L4,6 L0,3.4 L-4,6 L-2.7,1.4 L-6.4,-1.6 L-1.7,-1.8Z" fill="#d79a4a"/><circle r="1.1" fill="#f4d18a"/></g>
-        <g transform="translate(0,-10)"><circle r="5.4" fill="#e2b46e"/><circle r="2.2" fill="#b2252c"/></g>
-        <g transform="translate(15,-9)"><circle cx="0" cy="-5" r="2.2" fill="#9a5a2c"/><path d="M-1.6,-3 H1.6 L2.4,3 H-2.4Z" fill="#9a5a2c"/><path d="M-6,-1.4 H6" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/><path d="M-2,3 L-3.4,7 M2,3 L3.4,7" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/></g>
-      </g>
-    </g>
-    ${mug(272, 566, "#b02a30", false)}
-    ${mug(308, 586, "#2f6a40", true)}`;
+    ${plate(180, 545)}
+    ${mug(52, 574, "#b02a30", false)}
+    ${mug(308, 574, "#2f6a40", true)}`;
+  }
+
+  const COOKIES = [
+    '<circle r="6" fill="#e2b46e"/><circle r="2.4" fill="#b2252c"/><circle cx="-3" cy="-2.6" r=".7" fill="#fff"/><circle cx="3" cy="-2.6" r=".7" fill="#fff"/>',
+    '<circle r="6" fill="#6a3e24"/><circle cx="-2" cy="-1.5" r="1" fill="#c8915a"/><circle cx="2.4" cy="1.4" r="1" fill="#c8915a"/><circle cx="1" cy="-3" r=".9" fill="#c8915a"/>',
+    '<path d="M-7,3 C-8,-6 5,-8 8,0 C3,-3 -3,-1 -7,3Z" fill="#f3e6c6"/><path d="M-5,0 C-2,-4 3,-4 5,-1" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/>',
+    '<circle r="5.8" fill="#e8a2b2"/><circle cx="-2" cy="-1.5" r=".8" fill="#fff"/><circle cx="2" cy="1" r=".8" fill="#fff"/><circle cx="1.5" cy="-2.6" r=".8" fill="#fff"/>',
+    '<path d="M0,-6.5 L1.8,-2 L6.8,-1.7 L2.9,1.5 L4.2,6.4 L0,3.6 L-4.2,6.4 L-2.9,1.5 L-6.8,-1.7 L-1.8,-2Z" fill="#d79a4a"/><circle r="1.1" fill="#f4d18a"/>',
+    '<circle cx="0" cy="-5" r="2.2" fill="#9a5a2c"/><path d="M-1.6,-3 H1.6 L2.4,3 H-2.4Z" fill="#9a5a2c"/><path d="M-6,-1.4 H6" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/><path d="M-2,3 L-3.4,7 M2,3 L3.4,7" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/>',
+    '<path d="M-6,-3 H6 V3 H-6Z" fill="#e8d2a0"/><path d="M-6,-1 H6" stroke="#8a4a24" stroke-width="2"/>',
+    '<circle r="5.6" fill="#f0d9a8"/><path d="M-3.8,-1 Q0,-5 3.8,-1 Q0,3 -3.8,-1Z" fill="#7a4a2a"/>',
+  ];
+
+  // A big plate of cookies, origin at the middle of the plate.
+  function plate(x, y) {
+    const spots = [];
+    for (let i = 0; i < 10; i++) {
+      const t = (i / 10) * Math.PI * 2;
+      spots.push([Math.cos(t) * 46, Math.sin(t) * 8.5, i]);
+    }
+    for (let i = 0; i < 5; i++) {
+      const t = (i / 5) * Math.PI * 2 + 0.5;
+      spots.push([Math.cos(t) * 24, Math.sin(t) * 4.5 - 4, i + 3]);
+    }
+    spots.push([0, -9, 1], [-16, -10, 4], [16, -10, 5]);
+    spots.sort((a, b) => a[1] - b[1]);
+    const items = spots.map(([cx, cy, k]) => `<g transform="translate(${f1(cx)},${f1(cy)})">${COOKIES[k % COOKIES.length]}</g>`).join("");
+    return `<g transform="translate(${x},${y})">
+      <ellipse cx="0" cy="7" rx="66" ry="16" fill="#000" opacity=".5"/>
+      <ellipse cx="0" cy="3" rx="64" ry="16" fill="#d9d2c4"/><ellipse cx="0" cy="2" rx="54" ry="12.5" fill="#f1ebdf"/>
+      ${items}</g>`;
   }
 
   // A cup of hot chocolate on a saucer, origin at the middle of the saucer.
@@ -634,7 +653,7 @@
       <g transform="translate(360,0) scale(-1,1)"><path d="M-4,26 L52,26 Q66,130 44,240 Q34,310 58,394 L-4,394Z" fill="url(#curtG)"/></g>
       <path d="M8,26 Q22,200 6,394 M26,26 Q40,200 24,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/>
       <path d="M352,26 Q338,200 354,394 M334,26 Q320,200 336,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/></g></g>
-    <g transform="translate(0,-14)">${wreath(lit)}</g>`;
+    <g transform="translate(180,462) scale(.92) translate(-180,-492)">${wreath(lit)}</g>`;
   }
 
   // ---------- timeline and page logic --------------------------------------------------------------
