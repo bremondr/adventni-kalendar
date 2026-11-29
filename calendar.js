@@ -147,10 +147,10 @@ function normalizePassword(value) {
 
 async function decryptImage(password, day) {
   if (!window.crypto?.subtle) {
-    throw new Error("Prohlizec nepodporuje Web Crypto API.");
+    throw new Error("Prohlížeč nepodporuje Web Crypto API.");
   }
   if (!password) {
-    throw new Error("Chybi heslo.");
+    throw new Error("Chybí heslo.");
   }
 
   const payload = await loadEncryptedPayload(day);
@@ -999,10 +999,10 @@ function loadFinalMessagePayload() {
 
 async function decryptFinalMessage(password) {
   if (!window.crypto?.subtle) {
-    throw new Error("Prohlizec nepodporuje Web Crypto API.");
+    throw new Error("Prohlížeč nepodporuje Web Crypto API.");
   }
   if (!password) {
-    throw new Error("Chybi heslo.");
+    throw new Error("Chybí heslo.");
   }
   const payload = await loadFinalMessagePayload();
   const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]);
@@ -1046,7 +1046,7 @@ async function handleFinaleUnlock() {
     rememberFinalMessage(password, message);
   } catch (error) {
     console.error("Final message decrypt failed", error);
-    setFinaleHintMessage("Nesprávný kód. Zkus to znovu.");
+    setFinaleHintMessage("Tenhle kód to není. Zkus to ještě jednou, na velikosti písmen ani na diakritice nezáleží.");
     finaleInput.focus();
   } finally {
     setFinaleLoading(false);

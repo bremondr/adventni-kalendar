@@ -41,13 +41,13 @@
     canvas.className = "puzzle-canvas";
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "application");
-    canvas.setAttribute("aria-label", "Puzzle: složte čtyři obrázky z dílků");
+    canvas.setAttribute("aria-label", "Puzzle: slož čtyři obrázky z dílků");
     canvas.setAttribute("aria-describedby", "puzzle-help-" + opts.year);
     const help = document.createElement("p");
     help.id = "puzzle-help-" + opts.year;
     help.className = "puzzle-help";
-    help.textContent = "Dílky přetahujte myší nebo prstem na libovolné políčko, položený dílek jde zase přesunout. " +
-      "Z klávesnice: šipky vyberou dílek, Enter ho zvedne, šipkami (PageUp/PageDown přeskočí desku) vyberete " +
+    help.textContent = "Dílky přetahuj myší nebo prstem na libovolné políčko, položený dílek jde zase přesunout. " +
+      "Z klávesnice: šipky vyberou dílek, Enter ho zvedne, šipkami (PageUp/PageDown přeskočí desku) vybereš " +
       "políčko, Enter dílek položí, Escape zruší výběr. Klávesa B prochází položené dílky, T se vrací k ostatním.";
     const status = document.createElement("div");
     status.className = "puzzle-status";
@@ -401,7 +401,7 @@
         return;
       }
       if (fresh.length) say("Obrázek " + (fresh[0] + 1) + " je složený.");
-      else if (trayOrder.length === 0 && slots.every((d) => d)) say("Všechna políčka jsou obsazená, ale ještě to není ono. Zkuste dílky přesunout.");
+      else if (trayOrder.length === 0 && slots.every((d) => d)) say("Všechna políčka jsou obsazená, ale ještě to není ono. Zkus dílky přesunout.");
       save();
       applyTargets(false);
       redraw();
@@ -512,7 +512,7 @@
         else if (k === "Enter" || k === " ") {
           kb.holding = trayOrder[i]; kb.from = -1; kb.trayIdx0 = i; kb.mode = "board";
           e.preventDefault();
-          say("Dílek " + kb.holding + " zvednut. Vyberte políčko šipkami a potvrďte Enterem.");
+          say("Dílek " + kb.holding + " zvednut. Vyber políčko šipkami a potvrď Enterem.");
           redraw();
           return;
         } else return;
@@ -553,7 +553,7 @@
         } else if (slots[kb.cell]) {
           const it = items.get(slots[kb.cell]);
           kb.holding = it.day; kb.from = kb.cell; slots[kb.cell] = 0; it.cell = -2;
-          say("Dílek " + it.day + " zvednut. Vyberte políčko a potvrďte Enterem.");
+          say("Dílek " + it.day + " zvednut. Vyber políčko a potvrď Enterem.");
           redraw();
         } else say(describeCell(kb.cell) + " je prázdné.");
         return;
