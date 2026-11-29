@@ -52,6 +52,9 @@
     </div>
     <div class="modal-body">
       <div class="game-panel" id="gamePanel"></div>
+      <div class="game-toolbar" id="gameToolbar" hidden>
+        <button class="btn" id="fullscreenGame" type="button" aria-pressed="false" aria-controls="gamePanel">Celá obrazovka</button>
+      </div>
       <img id="dayImage" alt="Obrázek okénka" hidden aria-hidden="true" />
       <div class="input-row">
         <input id="dayInput" type="text" placeholder="Zadej heslo"/>
@@ -72,6 +75,7 @@
   </footer>
 
   <script src="themes.js" defer></script>
+  <script src="gamesize.js" defer></script>
   <script src="calendar.js" defer></script>
   <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 </body>
