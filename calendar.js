@@ -207,7 +207,6 @@ async function handleUnlock(event) {
   } catch (error) {
     console.error("Decrypt failed", error);
     unlockHint.style.display = "inline";
-    updateGameSize();
     dayInput.focus();
   } finally {
     submitNote.disabled = false;
@@ -630,7 +629,6 @@ function focusGameFrame() {
 // ---- Game size and full screen ----
 // The game has a base size of 640x360 and is shown at a whole multiple of it (see gamesize.js).
 const DIALOG_MARGIN = 16; // space the dialog keeps from the viewport edge
-const HINT_RESERVE = 32; // room for the wrong-password hint, which appears without a re-layout
 
 function gameShell() {
   return gamePanel.querySelector(".game-shell");
@@ -660,13 +658,13 @@ function dialogChromeHeight(main) {
   for (const child of modalBody.children) {
     if (child === main) {
       visible += 1;
-    } else if (child.getClientRects().length > 0) {
+    } else if (child.getClientRects().length > 0 && getComputedStyle(child).position !== "absolute") {
       const style = getComputedStyle(child);
       total += child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
       visible += 1;
     }
   }
-  return total + gap * Math.max(visible - 1, 0) + (unlockHint.style.display === "none" ? HINT_RESERVE : 0);
+  return total + gap * Math.max(visible - 1, 0);
 }
 
 function updateGameSize() {
