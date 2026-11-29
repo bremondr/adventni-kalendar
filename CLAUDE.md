@@ -13,3 +13,7 @@
 - Before a commit: `python tools/build.py --web <grafit-games-web checkout> --out _site` and
   `python tools/check.py --site _site` must pass (see README, "Lokální náhled").
 - Do not add links from this repo to private notes of the owner.
+- Adding or replacing the content of a day (game, image, finale), placeholders, passwords: read
+  `docs/pokyny-pro-agenta.md`. Game author's instructions (Czech): `docs/pro-honzu.md`.
+- `placeholders.json` lists stand-in content that must not go live; keep it up to date when you replace
+  something (`tools/check.py --release` enforces it). Never put passwords or word lists in the repo.
