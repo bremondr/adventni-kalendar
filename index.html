@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Adventní kalendář 2026</title>
-  <meta name="description" content="Adventní kalendář 2026 by Grafit.games" />
+  <meta name="description" content="Každý den jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále. Adventní kalendář Grafit.games." />
   <meta property="og:title" content="Adventní kalendář 2026" />
-  <meta property="og:description" content="Adventní kalendář 2026 by Grafit.games" />
+  <meta property="og:description" content="Každý den jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále. Adventní kalendář Grafit.games." />
   <meta property="og:url" content="https://grafit.games/calendar/">  
   <meta property="og:image" content="https://grafit.games/assets/roboti4.png" />
   <meta property="og:type" content="website">
@@ -28,6 +28,7 @@
   <header>
     <h1>Grafit Advent</h1>
     <p class="subtitle" id="themeName" hidden></p>
+    <p class="intro" id="intro">Každý den od 1. prosince na tebe čeká jedna hra. Když ji dohraješ, dostaneš slovo. Napiš ho do pole pod hrou a odemkne se obrázek dne. Na velikosti písmen ani na diakritice nezáleží. Až odemkneš všech čtyřiadvacet obrázků, čeká tě finále.</p>
   </header>
 
   <!-- Doors grid remains empty until JS renders the randomized order -->
@@ -35,7 +36,7 @@
 
   <section class="puzzle-panel" id="puzzlePanel" hidden>
     <p class="puzzle-panel__lead">
-      Všechny obrázky jsou odemčené! Složte z dílků čtyři obrázky a zjistěte, jaké slovo se v nich skrývá.
+      Všechny obrázky jsou odemčené! Slož z dílků čtyři obrázky a zjisti, jaké heslo se v nich skrývá.
     </p>
     <div id="puzzleMount"></div>
   </section>
@@ -68,15 +69,15 @@
         <input id="dayInput" type="text" placeholder="Zadej heslo"/>
         <button class="btn primary" id="submitNote">Odemknout</button>
       </div>
-      <small id="unlockHint" style="color:#ff7961;display:none">Nesprávné heslo. Zkus to znovu.</small>
-      <a id="replayGame" class="btn" href="#" target="_blank" rel="noopener" hidden>Spustit hru znovu</a>
+      <small id="unlockHint" style="color:#ff7961;display:none">Tohle heslo to není. Zkus to ještě jednou, na velikosti písmen ani na diakritice nezáleží.</small>
+      <a id="replayGame" class="btn" href="#" target="_blank" rel="noopener" hidden>Hrát znovu v novém okně</a>
     </div>
   </dialog>
 
   <footer>
     <div class="footer-track" id="footerTrack">
       <span class="footer-text" id="footerText">
-        Kalendář pro vás připravili Lukáš, Ondra a Honza z <a href="/" class="footer-link">Grafit.games</a>
+        Kalendář pro tebe připravili Ondra a Honza z <a href="/" class="footer-link">Grafit.games</a>
       </span>
       <span class="footer-robot" id="footerRobot" role="img" aria-label="malý robot" tabindex="-1"></span>
     </div>

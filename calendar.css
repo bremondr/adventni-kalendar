@@ -146,6 +146,14 @@ h1 {
   color: var(--accent);
 }
 
+.intro {
+  max-width: 62ch;
+  margin: 0 auto 16px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.8vw, 17px);
+  line-height: 1.5;
+}
+
 .subtitle {
   color: var(--muted);
   font-size: clamp(14px, 2vw, 18px);
@@ -230,6 +238,7 @@ h1 {
   line-height: 1.6;
   color: var(--message);
   text-align: center;
+  white-space: pre-line; /* the message is plain text with line breaks and blank lines between paragraphs */
 }
 
 .finale-message-link {
