@@ -42,9 +42,6 @@ const doorPreviewCache = new Map();
 let activeObjectUrl = null;
 let currentDay = null;
 let storedPasswords = loadStoredPasswords();
-let unityInstance = null;
-let unityLoaderScript = null;
-let unityMountedDay = null;
 let dateGateReady = !ENFORCE_SERVER_DATE_LIMIT;
 let maxActiveDay = ENFORCE_SERVER_DATE_LIMIT ? 0 : 24;
 let footerRobotState = null;
@@ -85,7 +82,7 @@ function openDay(day) {
 
 function resetModalState() {
   if (!modal.open) {
-    teardownUnity();
+    teardownGame();
   }
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
@@ -219,7 +216,7 @@ function registerEvents() {
         if (type === "keydown" && event.key === "Enter") {
           handleUnlock(event);
         }
-        // Stop Unity's global listeners from stealing keyboard events while typing.
+        // Stop the game's global listeners from stealing keyboard events while typing.
         event.stopPropagation();
       },
       true,
@@ -228,7 +225,7 @@ function registerEvents() {
   closeModal.addEventListener("click", () => modal.close());
   modal.addEventListener("close", () => {
     resetModalState();
-    teardownUnity();
+    teardownGame();
   });
   if (finaleSubmit && finaleInput) {
     const submitFinale = (event) => {
@@ -585,97 +582,40 @@ async function autoUnlockIfStored(day) {
 function setGameSource(day) {
   const url = `games/${day}/index.html`;
   replayGameLink.href = url;
-  mountUnityGame(day);
+  mountGameFrame(day, url);
 }
 
-function mountUnityGame(day) {
-  teardownUnity();
-  unityMountedDay = day;
+// Every game is a self-contained page (games/N/index.html) shown in an iframe.
+// Removing the iframe on close stops the game, its audio and its listeners.
+function mountGameFrame(day, url) {
+  teardownGame();
   gamePanel.innerHTML = `
-    <div class="unity-shell">
-      <canvas id="unity-canvas" tabindex="-1"></canvas>
-      <div id="unity-loading-bar" class="unity-loading">
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning" class="unity-warning"></div>
+    <div class="game-shell">
+      <iframe title="Hra dne ${day}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div class="game-loading" role="status">Načítám hru…</div>
     </div>
   `;
-
-  const canvas = gamePanel.querySelector("#unity-canvas");
-  const loadingBar = gamePanel.querySelector("#unity-loading-bar");
-  const progressBarFull = gamePanel.querySelector("#unity-progress-bar-full");
-  const warningBanner = gamePanel.querySelector("#unity-warning");
-
-  const unityShowBanner = (msg, type) => {
-    warningBanner.textContent = msg || "";
-    warningBanner.classList.toggle("error", type === "error");
-    warningBanner.classList.toggle("warning", type === "warning");
-    warningBanner.style.display = msg ? "block" : "none";
-    if (msg && type !== "error") {
-      setTimeout(() => {
-        warningBanner.textContent = "";
-        warningBanner.style.display = "none";
-      }, 5000);
+  const frame = gamePanel.querySelector("iframe");
+  const loading = gamePanel.querySelector(".game-loading");
+  frame.addEventListener("load", () => {
+    loading.hidden = true;
+    // Hand keyboard focus to the game so it reacts without an extra click.
+    try {
+      frame.focus();
+      frame.contentWindow?.focus();
+    } catch (error) {
+      /* focus is best effort */
     }
-  };
-
-  const buildName = `Day_${day}`;
-  const baseUrl = `games/${day}`;
-  const buildUrl = `${baseUrl}/Build`;
-  const loaderUrl = `${buildUrl}/${buildName}.loader.js`;
-  const config = {
-    arguments: [],
-    dataUrl: `${buildUrl}/${buildName}.data.unityweb`,
-    frameworkUrl: `${buildUrl}/${buildName}.framework.js.unityweb`,
-    codeUrl: `${buildUrl}/${buildName}.wasm.unityweb`,
-    streamingAssetsUrl: `${baseUrl}/StreamingAssets`,
-    companyName: "DefaultCompany",
-    productName: "Project Radiance",
-    productVersion: "1.0",
-    showBanner: unityShowBanner,
-    matchWebGLToCanvasSize: true,
-  };
-
-  canvas.style.width = "100%";
-  canvas.style.height = "100%";
-  canvas.width = canvas.clientWidth;
-  canvas.height = canvas.clientHeight;
-  loadingBar.style.display = "block";
-
-  const script = document.createElement("script");
-  unityLoaderScript = script;
-  script.src = loaderUrl;
-  script.onload = () => {
-    createUnityInstance(canvas, config, (progress) => {
-      progressBarFull.style.width = 100 * progress + "%";
-    })
-      .then((instance) => {
-        unityInstance = instance;
-        loadingBar.style.display = "none";
-      })
-      .catch((message) => {
-        alert(message);
-      });
-  };
-  script.onerror = () => {
-    unityShowBanner("Nepodarilo se nacist hru.", "error");
-    loadingBar.style.display = "none";
-  };
-  document.body.appendChild(script);
+  });
+  frame.src = url;
 }
 
-function teardownUnity() {
-  unityMountedDay = null;
-  if (unityInstance?.Quit) {
-    unityInstance.Quit().catch(() => {});
+function teardownGame() {
+  const frame = gamePanel.querySelector("iframe");
+  if (frame) {
+    // Navigate away first so the game page unloads even if removal is delayed.
+    frame.src = "about:blank";
   }
-  unityInstance = null;
-  if (unityLoaderScript?.parentNode) {
-    unityLoaderScript.parentNode.removeChild(unityLoaderScript);
-  }
-  unityLoaderScript = null;
   gamePanel.innerHTML = "";
 }
 
