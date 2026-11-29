@@ -48,6 +48,41 @@ Size: an export is about 40 MB of `.wasm` per game, so 24 games are roughly 1 GB
 the size of `games/` and warns above 700 MB in total or 90 MB for one file (GitHub rejects files over
 100 MB). Warnings are not errors.
 
+### Shared engine (prepared, not switched on)
+
+Godot exports of the same version and template carry a byte-identical engine (`.js`, `.wasm`, two
+`*.worklet.js`). It can live once in `games/_engine/<version>/` as `godot.js`, `godot.wasm`,
+`godot.audio.worklet.js`, `godot.audio.position.worklet.js`, with each game keeping only `index.html`, its
+`.pck` and icons. **No game uses it yet; the owner decides when and from which game.** Do not convert a game
+unasked.
+
+How it works (checked against the Godot 4.7.2 loader): `Engine.load(basePath)` fetches `<basePath>.wasm`,
+`locateFile` maps the audio worklets and the js to `<basePath>.*`, and the pack is `mainPack` or
+`<executable>.pck`. So only three things in `GODOT_CONFIG` change: `executable` becomes
+`../_engine/<version>/godot`, `mainPack` is set to the game's own pack, and the `fileSizes` key of the wasm
+follows the new path; the `<script src>` points to the shared `godot.js`. All paths are relative to
+`games/N/index.html`, so the contract above still holds.
+
+Tools:
+
+- `python tools/share_engine.py N [--version V] [--dry-run]` does the conversion. The first game defines
+  `games/_engine/V/` (its engine files are moved there); later games must be byte-identical (sha256) or
+  the script refuses and changes nothing (the game stays standalone). Idempotent. It reads the export's file
+  prefix from `GODOT_CONFIG`, so `index.*` and `advent-calendar.*` both work.
+- `check.py` verifies for every `games/N/index.html` with a `GODOT_CONFIG` that the engine (`.wasm`, `.js`)
+  and the pack it names exist, standalone or shared, and warns when a standalone game carries an engine
+  identical to a shared one.
+- `build.py` copies `games/_engine/` as a whole, for every `--through-day` (it belongs to no day). The
+  engine files are public in the repo anyway; only the game's own `.pck` and `index.html` are held back.
+
+Requirements on the author (Honza; the Czech version is in `pro-honzu.md`): exactly Godot 4.7.2 with the
+official templates, a **release** export (Export With Debug off; a debug template has a different wasm),
+the same Web export options in every game (Thread Support, Extensions Support and PWA off, Export Type
+Regular, no Custom HTML Shell), no manual edits of `index.html` or the engine files. Games that need
+threads, GDExtension or a custom template cannot share. To test a shared game, serve the whole `games/`
+folder (`python -m http.server --directory games`, open `/N/`), and then in the calendar. Changing the Godot
+version mid-calendar goes to a new `games/_engine/<version>/`, never over the existing one.
+
 Passwords are **one word**. Both `calendar.js` (`normalizePassword`) and `encrypt-*.ps1` normalise:
 strip diacritics, lower-case, remove all whitespace. So `Anděl`, ` ANDEL ` and `andel` are the same
 password. Keep CSV passwords ASCII (PowerShell 5.1 `Import-Csv` mangles UTF-8 without BOM).
