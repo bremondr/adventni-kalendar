@@ -103,7 +103,9 @@ release workflow deploys only the days that are open today (Prague time), so a g
 - The final image puzzle is built in, but its content is not final: once all 24 days are unlocked the
   calendar opens `puzzle.js` (a canvas jigsaw, 4 pictures of 3x2 pieces; day N is piece N, the pictures
   are days 1-6, 7-12, 13-18 and 19-24) from the decrypted day images, and the final-code field appears
-  only after the puzzle is solved (`PUZZLE_GATES_FINALE` in `calendar.js`). The real pictures must be cut
+  only after the puzzle is solved (`PUZZLE_GATES_FINALE` in `calendar.js`). Pieces go wherever the
+  player drops them (no per-piece check, no snapping); each picture is judged separately and the puzzle
+  is solved when all four pictures are assembled right. The real pictures must be cut
   into 6 equal pieces each, named by day and square (the demo pieces are the reference). `puzzle-demo/`
   is a standalone page for the module (staging only).
 - How the final one-word password is derived from the four pictures.
