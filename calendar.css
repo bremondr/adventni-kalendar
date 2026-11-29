@@ -163,6 +163,35 @@ h1 {
   gap: var(--grid-gap);
 }
 
+.puzzle-panel {
+  /* puzzle.js reads these; they follow the palette of the current week */
+  --pz-surface: var(--panel);
+  --pz-line: rgba(var(--accent-rgb), 0.45);
+  --pz-accent: var(--accent);
+  --pz-text: var(--text);
+  --pz-muted: var(--muted);
+  width: min(calc(100vw - 32px), 1100px);
+  margin: 16px auto;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--panel-rgb), 0.85);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.puzzle-panel[hidden] {
+  display: none;
+}
+
+.puzzle-panel__lead {
+  margin: 0;
+  text-align: center;
+}
+
 .finale-panel {
   width: min(calc(100vw - 32px), 860px);
   margin: 16px auto clamp(24px, 4vh, 48px);

@@ -109,7 +109,8 @@ nezobrazují (`SHOW_THEME_NAMES = false`).
 ## Zástupný obsah a pokyny
 
 Dokud nejsou hotové hry a obrázky, jsou v `games/<den>/` zástupné hry a v `images/<den>.json` šifrované
-obrázky s velkým číslem dne (hesla ze seznamu u majitele, v repozitáři nejsou). Co je ještě zástupné,
+obrázky (zatím dílky zástupných stromečků; hesla ze seznamu u majitele, v repozitáři nejsou). Po odemčení všech dní
+se z dílků otevře puzzle (`puzzle.js`) a pole pro finální kód se ukáže až po jeho složení. Co je ještě zástupné,
 vypisuje `placeholders.json`; `tools/check.py --release` neprojde, dokud je v něm den, který už nastal.
 Zástupný obsah vyrobí `tools/make_placeholders.py`.
 

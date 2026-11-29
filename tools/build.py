@@ -33,7 +33,7 @@ import unlock  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 YEAR = str(unlock.YEAR)
-FILES = ["index.html", "calendar.css", "calendar.js", "themes.js"]
+FILES = ["index.html", "calendar.css", "calendar.js", "themes.js", "puzzle.js", "puzzle.css"]
 DIRS = ["games", "images", "messages"]
 REDIRECT = (
     '<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Staging</title>\n'

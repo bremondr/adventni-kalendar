@@ -21,7 +21,7 @@ One day = three pieces, all keyed by the day number `N` (1 to 24):
 | Piece | File(s) | Who makes it |
 | --- | --- | --- |
 | Game | `games/N/index.html`, `games/N/Build/Day_N.{loader.js,framework.js.unityweb,wasm.unityweb,data.unityweb}`, `games/N/TemplateData/` | Honza (Unity WebGL, build name `Day_N`) |
-| Image | `images/N.json` (encrypted with the day's password) | owner |
+| Image | `images/N.json` (encrypted with the day's password); image N is **piece N** of the final jigsaw | owner |
 | Password | one word, kept only in `private/secret.csv` (`day,password`) | owner |
 
 Plus the finale: `messages/finale.json`, encrypted with the final password (`private/final-secret.csv`,
@@ -45,7 +45,7 @@ While the real content does not exist, stand-ins keep the calendar testable end 
 
 - `games/N/` contains a stub (`index.html` with `<meta name="placeholder">` and a fake
   `Build/Day_N.loader.js` that draws "Zástupná hra dne N"),
-- `images/N.json` is an encrypted picture of the number N in the week's palette,
+- `images/N.json` is an encrypted demo piece (a fragment of a Christmas tree in the week's palette; `puzzle-demo/pieces/N.png`, made by `tools/make_demo_pieces.py`),
 - `messages/finale.json` is a stand-in message.
 
 `placeholders.json` lists what is still a placeholder (`games`, `images`, `finale`). It is **not
@@ -100,8 +100,11 @@ release workflow deploys only the days that are open today (Prague time), so a g
 
 ## Not decided yet (do not assume)
 
-- The final image puzzle: the plan is that day N's image becomes a piece of one of four weekly pictures
-  (6 pieces per picture, assembled on a canvas after day 24). Until the design is settled, treat
-  `images/N.json` as an ordinary image. A demo of the canvas is developed separately.
+- The final image puzzle is built in, but its content is not final: once all 24 days are unlocked the
+  calendar opens `puzzle.js` (a canvas jigsaw, 4 pictures of 3x2 pieces; day N is piece N, the pictures
+  are days 1-6, 7-12, 13-18 and 19-24) from the decrypted day images, and the final-code field appears
+  only after the puzzle is solved (`PUZZLE_GATES_FINALE` in `calendar.js`). The real pictures must be cut
+  into 6 equal pieces each, named by day and square (the demo pieces are the reference). `puzzle-demo/`
+  is a standalone page for the module (staging only).
 - How the final one-word password is derived from the four pictures.
 - Which character the player controls and the "box" of week 1.
