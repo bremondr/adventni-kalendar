@@ -12,6 +12,7 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 - `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `gamesize.js` – samotný kalendář (statický web bez buildu).
 - `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
+- `okno-demo/` – animace „okno do adventu“ pro QR kód z plakátů (jen staging, viz [Okno-demo](#okno-demo-animace-pro-plakáty)).
 - `tests/gamesize-test.html` – test funkce, která vybírá velikost hry (otevři v prohlížeči nebo `msedge --headless --dump-dom`).
 - `encrypt-image.ps1`, `encrypt-message.ps1` – skripty, které z `private/` vyrobí zašifrované soubory výše (PowerShell).
 - `private/` – **jen na tvém disku**, v `.gitignore`: hesla (`secret.csv`, `final-secret.csv`) a původní obrázky.
@@ -82,6 +83,23 @@ python -m http.server 8080 --directory _site
 ```
 
 Pak otevři <http://localhost:8080/calendar/2026/>. Se zámkem data vypnutým funguje `?day=15` a `?theme=theme-3`.
+
+## Okno-demo: animace pro plakáty
+
+`okno-demo/` je samostatná stránka (`index.html`, `okno.css`, `okno.js`) pro QR kód z plakátů: pohled z místnosti
+na okno, na stole adventní věnec s červenými svíčkami (v N. týdnu jich hoří N, dříve zapálené jsou nižší)
+a za oknem bezeslovný příběh týdne (asi 17 s). Na konci se plynule ukáže „Otevřít kalendář“ a „Přehrát znovu“,
+dřív se k nim dá přes „Přeskočit“. Barvy bere z `../calendar.css`, týden z `../themes.js` (`themeForDay`), takže se
+pravidlo „dny 1–6, 7–12, 13–18, 19–24“ nezdvojuje.
+
+- **Jen staging.** `python tools/build.py --web <web> --out _site --with-demo` ji zkopíruje do `calendar/2026/okno-demo/`
+  (stejně jako `puzzle-demo/`); bez `--with-demo` (release) se do webu nedostane.
+- **Výběr týdne:** podle dnešního data v Praze (před 1. 12. týden 1, po 24. 12. týden 4). Pro zkoušení vždy fungují
+  `?week=1..4` a `?day=N`; `?t=8` zmrazí příběh v osmé sekundě (a `?t=17` ukáže závěr); `?motion=1` přehraje animaci i při systémovém „omezit pohyb“.
+- **Odkaz na kalendář:** konstanta `CALENDAR_URL` na začátku `okno.js` a `href` tlačítka `#cta` v `index.html`
+  (na stagingu `../`). Při přesunu na ostrý web je změň na `/calendar/`.
+- Přístupnost: popis scény pro čtečky, oznámení konce přes `aria-live`, ovládání klávesnicí, žádný zvuk;
+  `prefers-reduced-motion` ukáže rovnou závěrečný záběr. Animace se při skryté záložce zastaví.
 
 ## Hesla
 

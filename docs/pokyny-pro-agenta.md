@@ -120,6 +120,24 @@ theme, used for the page (`:root[data-theme]`) and for the doors (`.door[data-th
 values are also tabulated in `pro-honzu.md`; **keep the two in sync** when you change one.
 `SHOW_THEME_NAMES` is `false`: names are working labels and are not displayed.
 
+## Window animation demo (`okno-demo/`, staging only)
+
+A standalone page for the poster QR code: a room with an advent wreath (week N = N red candles, older ones
+shorter) and a wordless 17 s story behind the window for each week, then "Otevřít kalendář" / "Přehrát znovu".
+Procedural SVG plus the Web Animations API, no libraries, no images, no sound (about 60 kB).
+
+- Staging only, like `puzzle-demo/`: `build.py --with-demo` copies every folder in `DEMO_DIRS`; the release workflow
+  does not pass the flag, so it never reaches grafit.games. Do not add it to `FILES`/`DIRS`.
+- Colours and the week rule are reused, not copied: the page loads `../calendar.css` (variables) and `../themes.js`
+  (`themeForDay`, `readThemeOverride`). The scene colours are `--o-*` in `okno.css`, one block per theme; when a palette
+  in `calendar.css` changes, check them.
+- Week: today in Prague (before 1 Dec week 1, after 24 Dec week 4). `?week=1..4`, `?day=N`, `?theme=...` always work;
+  `?t=SECONDS` freezes the story at that time (use it for screenshots, `?t=17` is the end card); `?motion=1` plays it despite `prefers-reduced-motion`.
+- The link to the calendar is `CALENDAR_URL` in `okno.js` and `href` of `#cta` in `index.html` (staging: `../`).
+  When the page moves to the live site, set both to `/calendar/`.
+- Each story is a function `play(T)` in `SCENES` (`okno.js`); `T(name, [[seconds, {css}, easing], ...])` animates the
+  element `data-n="name"`; `D` is the length. Keep animated elements few and use `transform`/`opacity`.
+
 ## Placeholders
 
 While the real content does not exist, stand-ins keep the calendar testable end to end:
