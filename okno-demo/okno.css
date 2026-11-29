@@ -130,12 +130,15 @@ body {
 .steam { animation: steam 4.2s ease-out var(--d, 0s) infinite; opacity: 0; }
 @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
 
+.flap { animation: flap .55s ease-in-out var(--d, 0s) infinite alternate; transform-box: fill-box; transform-origin: 50% 70%; }
+@keyframes flap { from { transform: scaleY(1.15); } to { transform: scaleY(-.35); } }
+
 .is-paused *, .is-paused { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   :root:not(.force-motion) .flame, :root:not(.force-motion) .glow, :root:not(.force-motion) .leaf,
   :root:not(.force-motion) .flake, :root:not(.force-motion) .drift, :root:not(.force-motion) .tw,
-  :root:not(.force-motion) .blink, :root:not(.force-motion) .sway, :root:not(.force-motion) .steam { animation: none !important; }
+  :root:not(.force-motion) .blink, :root:not(.force-motion) .flap, :root:not(.force-motion) .sway, :root:not(.force-motion) .steam { animation: none !important; }
   :root:not(.force-motion) .steam { opacity: .35; }
   .end, .end.is-on { transition: none; }
 }
