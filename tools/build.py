@@ -17,6 +17,9 @@ Two modes:
 'auto' (the days open today in Prague, see tools/unlock.py). Files of days after
 that never leave this repo; messages/finale.json is included from day 24.
 
+--with-demo additionally copies puzzle-demo/ (the puzzle prototype). Only the staging
+workflow passes it; the release workflow never does, so the demo never reaches grafit.games.
+
 Only the files listed below are deployed. private/, tools/, the encrypt scripts
 and everything else stay in this repo.
 """
@@ -80,6 +83,7 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="output folder (is emptied first)")
     parser.add_argument("--web", help="checkout of grafit-games-web; builds a whole site tree")
     parser.add_argument("--year", default=YEAR)
+    parser.add_argument("--with-demo", action="store_true", help="also copy puzzle-demo/ (staging only)")
     parser.add_argument("--through-day", default="all", help="a number, 'all' (default) or 'auto' (today, Prague)")
     args = parser.parse_args()
 
@@ -98,6 +102,8 @@ def main() -> int:
             return 1
         shutil.copytree(web / "assets", out / "assets")
         count = copy_calendar(out / "calendar" / args.year, through)
+        if args.with_demo:
+            shutil.copytree(ROOT / "puzzle-demo", out / "calendar" / args.year / "puzzle-demo")
         (out / "index.html").write_text(REDIRECT.format(year=args.year), encoding="utf-8")
     else:
         count = copy_calendar(out, through)

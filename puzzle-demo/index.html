@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="theme-3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Puzzle: demo</title>
+  <link rel="stylesheet" href="puzzle.css">
+  <style>
+    /* Palette of week 3 (copied from calendar.css); the light variant is demo-only. */
+    :root {
+      color-scheme: dark;
+      --bg: #161d4a; --panel: #141a40; --text: #f2faff; --muted: #9cd8fc; --accent: #9cd8fc;
+      --pz-surface: #141a40; --pz-line: rgba(156, 216, 252, .45);
+      --pz-accent: #9cd8fc; --pz-text: #f2faff; --pz-muted: #9cd8fc;
+    }
+    :root[data-scheme="light"] {
+      color-scheme: light;
+      --bg: #f2faff; --panel: #ffffff; --text: #161d4a; --muted: #3953c0; --accent: #3953c0;
+      --pz-surface: #dfeaf7; --pz-line: rgba(22, 29, 74, .45);
+      --pz-accent: #3953c0; --pz-text: #161d4a; --pz-muted: #3953c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.45;
+    }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1 { margin: 0 0 .3rem; font-size: 1.5rem; color: var(--accent); }
+    p { margin: .3rem 0 1rem; }
+    .bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+    button, input[type="text"] {
+      font: inherit; color: var(--text); background: var(--panel);
+      border: 1px solid var(--accent); border-radius: 6px; padding: .45rem .8rem;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #finale { margin-top: 1.2rem; padding: 1rem; background: var(--panel); border-radius: 8px; }
+    #finale[hidden] { display: none; }
+    #finale form { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #finale input { flex: 1 1 12rem; min-width: 0; }
+    #verdict { margin: .6rem 0 0; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Puzzle: demo</h1>
+    <p>Zkušební stránka, která zatím není součástí kalendáře. Obrázky jsou zástupné stromečky, finální slovo je smyšlené.</p>
+    <div class="bar">
+      <button id="scheme" type="button">Světlé / tmavé</button>
+      <button id="reset" type="button">Zamíchat znovu</button>
+    </div>
+    <div id="puzzle"></div>
+    <section id="finale" hidden aria-live="polite">
+      <p>Všechny čtyři obrázky jsou složené. Jaké slovo se v nich ukrývá?</p>
+      <form id="guess" autocomplete="off">
+        <label for="word" hidden>Heslo</label>
+        <input id="word" type="text" name="word" placeholder="jedno slovo">
+        <button type="submit">Odeslat</button>
+      </form>
+      <p id="verdict"></p>
+    </section>
+  </main>
+  <script src="puzzle.js"></script>
+  <script>
+    // Placeholder logic: the real finale word will be encrypted like the rest of the calendar.
+    const WORD = "vanoce";
+    const pieces = Array.from({ length: 24 }, (_, i) => ({ day: i + 1, src: "pieces/" + (i + 1) + ".png" }));
+    const finale = document.getElementById("finale");
+    const puzzle = mountPuzzle(document.getElementById("puzzle"), {
+      pieces, boards: 4, cols: 3, rows: 2, year: 2026,
+      onSolved: () => { finale.hidden = false; },
+    });
+    document.getElementById("reset").addEventListener("click", () => { finale.hidden = true; puzzle.reset(); });
+    document.getElementById("scheme").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.dataset.scheme = root.dataset.scheme === "light" ? "dark" : "light";
+      puzzle.refresh();
+    });
+    if (matchMedia("(prefers-color-scheme: light)").matches) {
+      document.documentElement.dataset.scheme = "light";
+      puzzle.refresh();
+    }
+    document.getElementById("guess").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const guess = document.getElementById("word").value.trim().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      document.getElementById("verdict").textContent =
+        guess === WORD ? "Správně (zástupné řešení)." : "Zatím ne, zkuste to znovu.";
+    });
+  </script>
+</body>
+</html>
