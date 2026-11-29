@@ -32,6 +32,22 @@ function Get-AbsolutePath {
     return (Join-Path $scriptDir $Path)
 }
 
+# Must match normalizePassword() in calendar.js: strip diacritics (FormD + drop combining marks),
+# lower-case, remove all whitespace. Players type the password by hand, so it is forgiving.
+function ConvertTo-NormalizedPassword {
+    param([string]$Value)
+    $decomposed = $Value.Normalize([System.Text.NormalizationForm]::FormD)
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $decomposed.ToCharArray()) {
+        $cat = [System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($ch)
+        $isMark = ($cat -eq [System.Globalization.UnicodeCategory]::NonSpacingMark) -or ($cat -eq [System.Globalization.UnicodeCategory]::SpacingCombiningMark) -or ($cat -eq [System.Globalization.UnicodeCategory]::EnclosingMark)
+        if (-not $isMark) {
+            [void]$sb.Append($ch)
+        }
+    }
+    return ($sb.ToString().ToLowerInvariant() -replace '\s+', '')
+}
+
 function Protect-Text {
     param(
         [string]$Message,
@@ -91,6 +107,11 @@ if ([string]::IsNullOrWhiteSpace($code)) {
 }
 if ([string]::IsNullOrWhiteSpace($message)) {
     throw "The 'message' column is empty."
+}
+
+$code = ConvertTo-NormalizedPassword $code
+if ([string]::IsNullOrEmpty($code)) {
+    throw "The 'code' is empty after normalization."
 }
 
 $payload = Protect-Text -Message $message -Password $code -Iterations $Iterations
