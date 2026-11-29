@@ -107,10 +107,52 @@ nepředává.
 - Godot web export má **`.wasm` kolem 40 MB na hru** (engine) plus `.pck` s daty hry. 24 her je tedy
   zhruba **1 GB**, což je na hranici toho, co GitHub unese (repozitář i Pages doporučují držet se pod
   zhruba 1 GB). Jeden soubor v repozitáři nesmí přesáhnout 100 MB.
-- Pravděpodobně proto bude potřeba **sdílet engine** mezi hrami (jedno `.wasm` pro všechny).
-  O tom se rozhodne později; zatím nic takového nedělej a exportuj běžně.
+- Proto je připravené **sdílení enginu** mezi hrami (jedno `.wasm` pro všechny), viz další kapitola.
+  Sdílení je **zapnuté od hry dne 1**: každá další hra se s tím enginem porovná a sdílí ho.
 - `tools/check.py` vypíše celkovou velikost `games/` a **varuje** nad 700 MB celkem nebo nad 90 MB
   u jednoho souboru (jen varování). Držet `.pck` malé (komprimované textury a zvuky) pomáhá.
+
+## Sdílený engine (co od tebe potřebujeme)
+
+Engine (`.js`, `.wasm` a dva audio worklety) je u všech her **stejný soubor**, pokud jsou hry z téže verze
+Godotu a ze stejné export šablony. Místo 24 kopií (~40 MB každá) může být jedna ve
+`games/_engine/4.7.2/` a každá hra si ponese jen vlastní `index.html`, `.pck` a ikony. Nástroje na naší
+straně jsou hotové (`tools/share_engine.py`, kontroly v `tools/check.py`); **aby to fungovalo, musí být
+tvoje exporty opravdu bajt po bajtu stejné v částech enginu**. Co k tomu potřebujeme:
+
+1. **Přesně Godot 4.7.2** a **oficiální export šablony** té verze (stažené v editoru:
+   `Editor > Manage Export Templates`). Žádné vlastní buildy a žádná jiná verze, ani patch. Verzi
+   během kalendáře neměň; kdyby to bylo nutné, ozvi se (viz poslední bod).
+2. **Release export, ne debug.** V dialogu exportu **vypni „Export With Debug“** (nebo exportuj přes
+   `--export-release`). Debug šablona má jiný `.wasm`.
+3. **Stejné nastavení Web exportu u všech her:** `Variant > Thread Support` vypnuto, `Extensions Support`
+   vypnuto, `Progressive Web App` vypnuto (žádný service worker), `Export Type` Regular, `Custom HTML Shell`
+   prázdné. Do `Head Include`, ikon a úvodního obrázku můžeš dát, co chceš: to nemění engine.
+4. **Nic ručně neupravuj** v `index.html` a v souborech enginu. Skript počítá se standardním výstupem Godotu
+   (řádek `const GODOT_CONFIG = …` a značka `<script src="….js">`).
+5. **Jak to udělat:** exportuj do `games/<N>/` jako dosud a spusť
+   ```bash
+   python tools/share_engine.py <N>
+   ```
+   Skript najde soubory podle `GODOT_CONFIG` (na předponě názvu nezáleží, `index.*` i `advent-calendar.*`
+   jsou v pořádku), porovná je se sdíleným enginem, **smaže z hry její kopie** a přepíše `index.html`, aby
+   načítal `../_engine/4.7.2/godot.*` a vlastní `.pck`. Výsledek commitni. Přepínač `--dry-run` jen ukáže, co by
+   udělal. Skript jde pustit opakovaně.
+6. **První hra, která to udělá, sdílený engine založí** (její engine se přesune do `games/_engine/4.7.2/`).
+   Další hry se s ním porovnají. Pokud se `.wasm` liší, skript **nic nezmění** a napíše proč; ta hra pak
+   zůstane samostatná (+40 MB). Rychlá kontrola, že máš stejný engine jako ostatní:
+   `Get-FileHash games\<N>\*.wasm -Algorithm SHA256` musí dát stejný otisk u všech her.
+7. **Nejde sdílet**, když hra potřebuje jiný engine: vlákna, GDExtension nebo vlastní export šablonu.
+   Řekni to dřív, než ji začneš dělat; ta hra zůstane samostatná.
+8. **Lokální zkouška** po sdílení: engine je teď o složku vedle, proto servíruj celou složku `games`
+   (ne jen `games/<N>`): `python -m http.server 8000 --directory games` a otevři <http://localhost:8000/N/>.
+   Zkontroluj i v kalendáři podle návodu níže.
+9. **Změna verze Godotu** uprostřed: nepřepisuj sdílený engine. Novou verzi dáme vedle
+   (`python tools/share_engine.py <N> --version <nová>`) a po jedné ji dostanou jen nové hry.
+
+Stav: sdílený engine je zapnutý. Hra dne 1 ho založila (`games/_engine/4.7.2/`), takže **každou další hru
+po exportu pošli přes `python tools/share_engine.py <N>`** a commitni výsledek. Když se tvůj `.wasm` od
+sdíleného liší, skript to řekne a nic nezmění; pak se ozvi (nejspíš jde o jinou verzi nebo debug export).
 
 ## Jak hru vyzkoušet
 
