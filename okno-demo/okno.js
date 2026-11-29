@@ -232,6 +232,10 @@
       svg() {
         return `
         <rect width="280" height="330" fill="url(#skyG)"/>
+        <g data-n="sun"><circle cx="86" cy="78" r="86" fill="url(#sunG)"/><circle cx="86" cy="78" r="15" fill="#f6e6b8" opacity=".75"/></g>
+        <g class="drift" style="--d:-6s"><g fill="var(--o-fog)"><ellipse cx="60" cy="70" rx="70" ry="9"/><ellipse cx="120" cy="88" rx="80" ry="8"/></g><ellipse cx="86" cy="80" rx="50" ry="6" fill="#59615a" opacity=".5"/></g>
+        <g class="drift" style="--d:-1s"><ellipse cx="150" cy="52" rx="90" ry="10" fill="var(--o-fog)"/><ellipse cx="40" cy="104" rx="64" ry="7" fill="#59615a" opacity=".45"/></g>
+        <g data-n="flock">${ravens()}</g>
         ${roundTrees(214, 36, 22, "var(--o-far)", 11)}
         <g data-n="fog-fade"><g class="drift" style="--d:-3s"><rect x="-40" y="176" width="420" height="58" rx="29" fill="var(--o-fog)"/></g></g>
         ${roundTrees(240, 40, 30, "var(--o-mid)", 5)}
@@ -249,10 +253,6 @@
         ${ridge(298, 4, 0.05, 2, "var(--o-ground2)")}
         <g transform="translate(0,291)">${hedgehog()}</g>
         <g transform="translate(150,290)"><g data-n="leaf-story"><path d="M-8,0 Q0,-9 8,0 Q0,9 -8,0Z" fill="var(--accent-light)"/></g></g>
-        <g transform="translate(60,296)"><use href="#sp" data-n="sp1" fill="var(--o-spark)"/></g>
-        <g transform="translate(112,306)"><use href="#sp" data-n="sp2" fill="var(--o-spark)"/></g>
-        <g transform="translate(176,300)"><use href="#sp" data-n="sp3" fill="var(--o-spark)"/></g>
-        <g data-n="flock">${ravens()}</g>
         ${leaves(9, 3)}`;
       },
       play(T) {
@@ -272,10 +272,9 @@
         T("leaf-story", [[0, { opacity: 0, transform: tr(0, -100, 1, 0) }], [8.6, { opacity: 0, transform: tr(0, -100, 1, 0) }], [8.8, { opacity: 1, transform: tr(0, -100, 1, 0) }, "ease-in-out"], [9.5, { opacity: 1, transform: tr(-16, -40, 1, 120) }], [10.2, { opacity: 1, transform: tr(-8, -14, 1, 200) }, "linear"], [10.21, { opacity: 0, transform: tr(-8, -14, 1, 200) }]]);
         T("burrow-light", [[0, { opacity: 0.35 }], [10, { opacity: 0.35 }], [13.8, { opacity: 0.9 }], [14.8, { opacity: 1 }]]);
         T("fog-fade", [[0, { opacity: 1 }], [13.5, { opacity: 1 }], [16.5, { opacity: 0.4 }]]);
+        T("sun", [[0, { opacity: 0.45 }], [3, { opacity: 0.55 }], [16, { opacity: 1 }]]);
         T("flock", [[0, { transform: tr(340, 52) }, "linear"], [3, { transform: tr(340, 52) }, "linear"], [14, { transform: tr(-110, 96) }]]);
         T("fog-fade2", [[0, { opacity: 1 }], [13.5, { opacity: 1 }], [16.5, { opacity: 0.4 }]]);
-        [["sp1", 14.6], ["sp2", 15.1], ["sp3", 15.6]].forEach(([n, t]) =>
-          T(n, [[0, { opacity: 0, transform: tr(0, 0, 0) }], [t, { opacity: 0, transform: tr(0, 0, 0) }], [t + 0.5, { opacity: 1, transform: tr(0, 0, 1.3) }], [t + 1.2, { opacity: 0.85, transform: tr(0, 0, 0.9) }]]));
       },
     },
 
@@ -403,7 +402,7 @@
         return `
         <rect width="280" height="330" fill="url(#skyG)"/>
         ${twinkles(14, 17, "var(--o-spark)", 8, 150)}
-        <g data-n="comet"><g transform="rotate(-29)"><path d="M0,0 C50,-5 110,-8 200,-4 C110,3 50,6 0,0Z" fill="url(#cometG)"/><path d="M0,-2 C40,-14 100,-24 170,-34 C100,-14 40,-4 0,2Z" fill="url(#cometG)" opacity=".6"/><path d="M0,2 C40,12 100,22 160,32 C100,12 40,6 0,0Z" fill="url(#cometG)" opacity=".5"/><circle r="11" fill="#ffe2a0" opacity=".3"/><circle r="6" fill="#fff7e0"/></g></g>
+        <g data-n="comet"><g transform="rotate(-22)"><path d="M0,0 C50,-5 110,-8 200,-4 C110,3 50,6 0,0Z" fill="url(#cometG)"/><path d="M0,-2 C40,-14 100,-24 170,-34 C100,-14 40,-4 0,2Z" fill="url(#cometG)" opacity=".6"/><path d="M0,2 C40,12 100,22 160,32 C100,12 40,6 0,0Z" fill="url(#cometG)" opacity=".5"/><circle r="11" fill="#ffe2a0" opacity=".3"/><circle r="6" fill="#fff7e0"/></g></g>
         <g transform="translate(60,60)"><circle r="16" fill="#fff7e0" opacity=".08"/><path d="M0,-11 A11,11 0 1 0 8,8 A8.5,8.5 0 1 1 0,-11Z" fill="#fff0c0"/></g>
         <g transform="translate(205,84)"><use href="#sp" data-n="topstar" fill="#ffe2a0"/></g>
         ${ridge(226, 10, 0.022, 2, "var(--o-far)")}
@@ -448,7 +447,7 @@
         T("figure-m", [[0, p(0, 0), "linear"], [10.5, p(0, 0), "ease-in-out"], [12.2, p(-44, 0), "ease-in-out"], [12.8, p(-44, 0), "ease-in-out"], [14.0, p(0, 0)]]);
         T("figure-b", [[0, p(0, 0)], ...walkBob(10.6, 12.1), [12.2, p(0, 0)], ...walkBob(12.9, 14), [14.1, p(0, 0)]]);
         T("gift-held", [[0, { opacity: 0 }], [12.5, { opacity: 0 }], [12.51, { opacity: 1 }]]);
-        T("comet", [[0, { opacity: 0, transform: tr(350, 4) }, "linear"], [2, { opacity: 0, transform: tr(335, 12) }, "linear"], [4, { opacity: 1, transform: tr(295, 34) }, "ease-out"], [15, { opacity: 1, transform: tr(150, 112) }]]);
+        T("comet", [[0, { opacity: 0, transform: tr(350, 4) }, "linear"], [2, { opacity: 0, transform: tr(335, 12) }, "linear"], [4, { opacity: 1, transform: tr(285, 38) }, "ease-out"], [15, { opacity: 1, transform: tr(96, 114) }]]);
         T("topstar", [[0, { opacity: 0, transform: tr(0, 0, 0) }], [14.8, { opacity: 0, transform: tr(0, 0, 0) }], [15.6, { opacity: 1, transform: tr(0, 0, 3.2) }, "ease-out"], [16.6, { opacity: 1, transform: tr(0, 0, 2.4) }]]);
       },
       frost: "static",
@@ -585,6 +584,7 @@
       <linearGradient id="frostG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--accent-light)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--accent-light)" stop-opacity="0"/></linearGradient>
       <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity="0"/><stop offset="1" stop-color="#fff7e0"/></linearGradient>
       <linearGradient id="cometG" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity="1"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
+      <radialGradient id="sunG"><stop offset="0" stop-color="#fbeab8" stop-opacity=".7"/><stop offset=".4" stop-color="#e8d49a" stop-opacity=".28"/><stop offset="1" stop-color="#e8d49a" stop-opacity="0"/></radialGradient>
       <path id="sp" d="${SP}"/>
       <clipPath id="win"><rect x="40" y="50" width="280" height="330"/></clipPath>
     </defs>
