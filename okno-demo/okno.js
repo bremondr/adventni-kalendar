@@ -459,30 +459,33 @@
   function wreath(lit) {
     const rand = rng(41);
     let sprigs = "", deco = "";
-    const greens = ["#173424", "#245234", "#2f6a40", "#3d7f4f", "#56995f"];
-    for (let i = 0; i < 150; i++) {
-      const t = (i / 150) * Math.PI * 2;
-      const r = 1 + (rand() - 0.5) * 0.16;
-      const x = 180 + Math.cos(t) * 118 * r;
-      const y = 497 + Math.sin(t) * 30 * r;
-      const ang = t + Math.PI / 2 + (rand() - 0.5) * 1.8;
-      const len = 11 + rand() * 9;
-      sprigs += `<path d="M${f1(x)},${f1(y)} l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * 0.6)}" stroke="${greens[i % 5]}" stroke-width="${f1(1.6 + rand() * 1.4)}" stroke-linecap="round"/>`;
+    // Plump ring: three layers of fir sprigs, dark to light, the light ones mostly on the upper edge.
+    const layers = [["#1a4028", 520, 0], ["#2b6039", 620, 0.2], ["#3f8350", 480, 0.5], ["#68b06c", 260, 0.8]];
+    for (const [col, count, up] of layers) {
+      for (let i = 0; i < count; i++) {
+        const t = rand() * Math.PI * 2;
+        const j = (rand() - 0.5) * 34;
+        if (up && Math.sin(t) > 0.3 && rand() < 0.7) continue;
+        const x = 180 + Math.cos(t) * (118 + j), y = 497 + Math.sin(t) * (30 + j * 0.34) - up * 5;
+        const ang = t + Math.PI / 2 + (rand() - 0.5) * 2.2;
+        const len = 10 + rand() * 9;
+        sprigs += `<path d="M${f1(x)},${f1(y)} l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * 0.55)}" stroke="${col}" stroke-width="${f1(2 + rand() * 1.8)}" stroke-linecap="round"/>`;
+      }
     }
     for (let i = 0; i < 9; i++) {           // berry clusters
       const t = (i / 9) * Math.PI * 2 + 0.5;
       const x = 180 + Math.cos(t) * 118, y = 497 + Math.sin(t) * 30;
-      deco += `<g fill="#c0282f"><circle cx="${f1(x)}" cy="${f1(y)}" r="3"/><circle cx="${f1(x + 4)}" cy="${f1(y - 2.5)}" r="2.6"/><circle cx="${f1(x - 3.5)}" cy="${f1(y - 3)}" r="2.4"/></g><circle cx="${f1(x - 0.8)}" cy="${f1(y - 1)}" r=".9" fill="#ff9a8c"/>`;
+      deco += `<g fill="#c0282f"><circle cx="${f1(x)}" cy="${f1(y)}" r="3.8"/><circle cx="${f1(x + 5)}" cy="${f1(y - 3)}" r="3.3"/><circle cx="${f1(x - 4.5)}" cy="${f1(y - 3.6)}" r="3"/></g><circle cx="${f1(x - 0.8)}" cy="${f1(y - 1)}" r=".9" fill="#ff9a8c"/>`;
     }
     for (let i = 0; i < 6; i++) {           // pine cones
       const t = (i / 6) * Math.PI * 2 + 1.1;
       const x = 180 + Math.cos(t) * 119, y = 497 + Math.sin(t) * 30;
-      deco += `<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(rand() * 80 - 40)})"><ellipse rx="4.4" ry="6.6" fill="#6a4328"/><path d="M-3.4,-3 H3.4 M-3.8,0 H3.8 M-3.2,3 H3.2" stroke="#3e2615" stroke-width="1"/><ellipse cx="-1.4" cy="-2.4" rx="1.1" ry="2" fill="#a2704a" opacity=".7"/></g>`;
+      deco += `<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(rand() * 80 - 40)})"><ellipse rx="5.6" ry="8.4" fill="#6a4328"/><path d="M-3.4,-3 H3.4 M-3.8,0 H3.8 M-3.2,3 H3.2" stroke="#3e2615" stroke-width="1"/><ellipse cx="-1.4" cy="-2.4" rx="1.1" ry="2" fill="#a2704a" opacity=".7"/></g>`;
     }
     for (let i = 0; i < 7; i++) {           // gold baubles
       const t = (i / 7) * Math.PI * 2 + 0.2;
       const x = 180 + Math.cos(t) * 118, y = 497 + Math.sin(t) * 30;
-      deco += `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.2" fill="#d6a845"/><circle cx="${f1(x - 1.3)}" cy="${f1(y - 1.5)}" r="1.5" fill="#fff0b8"/>`;
+      deco += `<circle cx="${f1(x)}" cy="${f1(y)}" r="5.4" fill="#d6a845"/><circle cx="${f1(x - 1.6)}" cy="${f1(y - 1.8)}" r="1.8" fill="#fff0b8"/>`;
     }
     let candles = "", glows = "", flames = "";
     CANDLES.forEach(([x, y, s], i) => {
@@ -508,7 +511,7 @@
     });
     return `
       <ellipse cx="180" cy="506" rx="140" ry="42" fill="#000" opacity=".3"/>
-      <ellipse cx="180" cy="497" rx="118" ry="30" fill="none" stroke="#12281b" stroke-width="26"/>
+      <ellipse cx="180" cy="499" rx="118" ry="30" fill="none" stroke="#1a4028" stroke-width="38"/>
       <g fill="none">${sprigs}</g>
       ${deco}
       ${candles}
@@ -542,8 +545,13 @@
     return `
     <path d="${planks}" stroke="#000" stroke-opacity=".3" stroke-width="1.2" fill="none"/>
     <path d="${grain}" stroke="#d9a878" stroke-opacity=".12" stroke-width="1" fill="none"/>
-    <path d="M30,430 L330,430 L356,610 L4,610Z" fill="#e8dcc2" opacity=".17"/>
-    <path d="M30,430 L330,430 L356,610 L4,610Z" fill="none" stroke="#e8dcc2" stroke-opacity=".3" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="0" y="397" width="360" height="26" fill="url(#sillShade)"/>
+    <path d="M26,426 L334,426 L358,612 L2,612Z" fill="#ece1c8" opacity=".3"/>
+    <path d="M26,426 L334,426 L358,612 L2,612Z" fill="url(#linen)" opacity=".5"/>
+    <path d="M32,436 L328,436 L350,602 L10,602Z" fill="none" stroke="#b02a30" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M37,444 L323,444 L344,596 L16,596Z" fill="none" stroke="#b02a30" stroke-opacity=".35" stroke-width="1"/>
+    <path d="${Array.from({ length: 36 }, (_, i) => `M${f1(2 + i * 9.9)},612 v6`).join("")}" stroke="#ece1c8" stroke-opacity=".5" stroke-width="1.4"/>
+    <g transform="translate(178,598)" opacity=".9"><path d="M-30,0 q15,-8 30,0 q15,8 30,0" fill="none" stroke="#2f6a40" stroke-width="3" stroke-linecap="round"/><g fill="#c0282f"><circle cx="-12" cy="-2" r="2.6"/><circle cx="-8" cy="1" r="2.4"/><circle cx="14" cy="1" r="2.6"/></g></g>
     <g transform="translate(58,596)">
       <ellipse cx="0" cy="3" rx="34" ry="9" fill="#000" opacity=".3"/><ellipse cx="0" cy="0" rx="33" ry="9" fill="#d9d2c4"/><ellipse cx="0" cy="-1" rx="26" ry="6.4" fill="#efe9dd"/>
       <g fill="#b9763a"><circle cx="-12" cy="-3" r="6.5"/><circle cx="4" cy="-4" r="6.5"/><circle cx="16" cy="-1.5" r="5.5"/><circle cx="-2" cy="1" r="5.5"/></g>
@@ -584,6 +592,8 @@
       <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity="0"/><stop offset="1" stop-color="#fff7e0"/></linearGradient>
       <linearGradient id="cometG" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity="1"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
       <radialGradient id="sunG"><stop offset="0" stop-color="#fbeab8" stop-opacity=".7"/><stop offset=".4" stop-color="#e8d49a" stop-opacity=".28"/><stop offset="1" stop-color="#e8d49a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sillShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <pattern id="linen" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0,0 H5 M0,2.5 H5 M0,0 V5 M2.5,0 V5" stroke="#8a7a58" stroke-width=".6" opacity=".6"/></pattern>
       <path id="sp" d="${SP}"/>
       <clipPath id="win"><rect x="40" y="50" width="280" height="330"/></clipPath>
     </defs>
@@ -605,7 +615,7 @@
       <g transform="translate(360,0) scale(-1,1)"><path d="M-4,26 L52,26 Q66,130 44,240 Q34,310 58,394 L-4,394Z" fill="url(#curtG)"/></g>
       <path d="M8,26 Q22,200 6,394 M26,26 Q40,200 24,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/>
       <path d="M352,26 Q338,200 354,394 M334,26 Q320,200 336,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/></g></g>
-    ${wreath(lit)}`;
+    <g transform="translate(0,-14)">${wreath(lit)}</g>`;
   }
 
   // ---------- timeline and page logic --------------------------------------------------------------

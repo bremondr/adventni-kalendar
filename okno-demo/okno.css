@@ -63,7 +63,7 @@ body {
 
 /* Controls in the bottom strip of the table, below the wreath. */
 .controls {
-  position: absolute; left: 0; right: 0; bottom: 3.2%;
+  position: absolute; left: 0; right: 0; bottom: 2%;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.6cqw;
   font-size: clamp(14px, 4.4cqw, 22px);
 }
@@ -75,7 +75,7 @@ body {
 }
 .skip:hover, .replay:hover { color: var(--text); opacity: 1; }
 .cta {
-  display: inline-block; padding: .8em 1.8em; border-radius: 999px; text-decoration: none; font-weight: 600;
+  display: inline-block; padding: .65em 1.6em; border-radius: 999px; text-decoration: none; font-weight: 600;
   background: var(--accent); color: #111; box-shadow: 0 0 1.6em rgba(var(--accent-rgb), .45);
 }
 .cta:hover { background: var(--accent-light); }
