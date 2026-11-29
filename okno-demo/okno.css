@@ -75,7 +75,7 @@ body {
 }
 .skip:hover, .replay:hover { color: var(--text); opacity: 1; }
 .cta {
-  display: inline-block; padding: .65em 1.6em; border-radius: 999px; text-decoration: none; font-weight: 600;
+  display: inline-block; padding: .6em 1.4em; font-size: .92em; border-radius: 999px; text-decoration: none; font-weight: 600;
   background: var(--accent); color: #111; box-shadow: 0 0 1.6em rgba(var(--accent-rgb), .45);
 }
 .cta:hover { background: var(--accent-light); }

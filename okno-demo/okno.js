@@ -556,21 +556,35 @@
     <path d="M75,444 L285,444 L340,596 L20,596Z" fill="none" stroke="#b02a30" stroke-opacity=".35" stroke-width="1"/>
     <path d="${Array.from({ length: 36 }, (_, i) => `M${f1(2 + i * 9.9)},612 v6`).join("")}" stroke="#ece1c8" stroke-opacity=".5" stroke-width="1.4"/>
     <g transform="translate(178,598)" opacity=".9"><path d="M-30,0 q15,-8 30,0 q15,8 30,0" fill="none" stroke="#2f6a40" stroke-width="3" stroke-linecap="round"/><g fill="#c0282f"><circle cx="-12" cy="-2" r="2.6"/><circle cx="-8" cy="1" r="2.4"/><circle cx="14" cy="1" r="2.6"/></g></g>
-    <g transform="translate(62,572) scale(.82)">
-      <ellipse cx="0" cy="5" rx="36" ry="10" fill="#000" opacity=".5"/><ellipse cx="0" cy="0" rx="33" ry="9" fill="#d9d2c4"/><ellipse cx="0" cy="-1" rx="26" ry="6.4" fill="#efe9dd"/>
-      <g fill="#b9763a"><circle cx="-12" cy="-3" r="6.5"/><circle cx="4" cy="-4" r="6.5"/><circle cx="16" cy="-1.5" r="5.5"/><circle cx="-2" cy="1" r="5.5"/></g>
-      <g fill="#e1a05c"><circle cx="-13" cy="-4.5" r="3.2"/><circle cx="3" cy="-5.5" r="3.2"/><circle cx="15" cy="-3" r="2.6"/></g>
+    <g transform="translate(60,578)">
+      <ellipse cx="0" cy="6" rx="42" ry="11" fill="#000" opacity=".5"/>
+      <ellipse cx="0" cy="2" rx="40" ry="10.5" fill="#d9d2c4"/><ellipse cx="0" cy="1" rx="33" ry="8" fill="#f1ebdf"/>
+      <g>
+        <g transform="translate(-24,0)"><circle r="6" fill="#e2b46e"/><circle r="2.4" fill="#b2252c"/><circle cx="-3" cy="-2.6" r=".7" fill="#fff"/><circle cx="3" cy="-2.6" r=".7" fill="#fff"/></g>
+        <g transform="translate(-9,-3)"><circle r="6" fill="#6a3e24"/><circle cx="-2" cy="-1.5" r="1" fill="#c8915a"/><circle cx="2.4" cy="1.4" r="1" fill="#c8915a"/><circle cx="1" cy="-3" r=".9" fill="#c8915a"/></g>
+        <g transform="translate(8,-3)"><path d="M-7,3 C-8,-6 5,-8 8,0 C3,-3 -3,-1 -7,3Z" fill="#f3e6c6"/><path d="M-5,0 C-2,-4 3,-4 5,-1" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/></g>
+        <g transform="translate(24,0)"><circle r="5.8" fill="#e8a2b2"/><circle cx="-2" cy="-1.5" r=".8" fill="#fff"/><circle cx="2" cy="1" r=".8" fill="#fff"/><circle cx="1.5" cy="-2.6" r=".8" fill="#fff"/></g>
+        <g transform="translate(-16,-9)"><path d="M0,-6 L1.7,-1.8 L6.4,-1.6 L2.7,1.4 L4,6 L0,3.4 L-4,6 L-2.7,1.4 L-6.4,-1.6 L-1.7,-1.8Z" fill="#d79a4a"/><circle r="1.1" fill="#f4d18a"/></g>
+        <g transform="translate(0,-10)"><circle r="5.4" fill="#e2b46e"/><circle r="2.2" fill="#b2252c"/></g>
+        <g transform="translate(15,-9)"><circle cx="0" cy="-5" r="2.2" fill="#9a5a2c"/><path d="M-1.6,-3 H1.6 L2.4,3 H-2.4Z" fill="#9a5a2c"/><path d="M-6,-1.4 H6" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/><path d="M-2,3 L-3.4,7 M2,3 L3.4,7" stroke="#9a5a2c" stroke-width="2" stroke-linecap="round"/></g>
+      </g>
     </g>
-    <g transform="translate(290,578)">
+    ${mug(272, 566, "#b02a30", false)}
+    ${mug(308, 586, "#2f6a40", true)}`;
+  }
+
+  // A cup of hot chocolate on a saucer, origin at the middle of the saucer.
+  function mug(x, y, stripe, cream) {
+    return `<g transform="translate(${x},${y})">
       <ellipse cx="0" cy="5" rx="26" ry="8" fill="#000" opacity=".5"/><ellipse cx="0" cy="3" rx="22" ry="6" fill="#e6e0d3"/><ellipse cx="0" cy="2" rx="17" ry="4.2" fill="#f4efe4"/>
       <path d="M-13,-26 H13 V-2 Q13,4 0,4 Q-13,4 -13,-2Z" fill="#cfd8dc"/>
       <path d="M13,-21 q11,0 11,9 q0,8 -11,8" fill="none" stroke="#cfd8dc" stroke-width="3.4"/>
       <ellipse cx="0" cy="-26" rx="13" ry="3.6" fill="#5a3320"/><ellipse cx="0" cy="-26.4" rx="10" ry="2.4" fill="#7c4a2e"/>
-      <path d="M-13,-12 H13" stroke="#b02a30" stroke-width="3"/>
+      ${cream ? '<path d="M-7,-27 Q-6,-34 0,-33 Q6,-34 7,-27 Q0,-24 -7,-27Z" fill="#fff6ea"/><circle cx="-3" cy="-31" r="1" fill="#fff"/>' : ""}
+      <path d="M-13,-12 H13" stroke="${stripe}" stroke-width="3"/>
       <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.2">
-        <path class="steam" style="--d:0s" d="M-4,-30 q-5,-8 0,-15 q5,-7 0,-14"/>
-        <path class="steam" style="--d:-1.4s" d="M3,-30 q5,-8 0,-15 q-5,-7 0,-14"/>
-        <path class="steam" style="--d:-2.6s" d="M0,-30 q-4,-7 1,-13 q4,-6 -1,-12"/>
+        <path class="steam" style="--d:${cream ? -2 : 0}s" d="M-4,-30 q-5,-8 0,-15 q5,-7 0,-14"/>
+        <path class="steam" style="--d:${cream ? -3.4 : -1.4}s" d="M3,-30 q5,-8 0,-15 q-5,-7 0,-14"/>
       </g>
     </g>`;
   }
