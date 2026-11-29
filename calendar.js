@@ -27,6 +27,10 @@ const closeModal = document.getElementById("closeModal");
 const unlockHint = document.getElementById("unlockHint");
 const gamePanel = document.getElementById("gamePanel");
 const replayGameLink = document.getElementById("replayGame");
+const gameToolbar = document.getElementById("gameToolbar");
+const fullscreenButton = document.getElementById("fullscreenGame");
+const modalHead = modal.querySelector(".modal-head");
+const modalBody = modal.querySelector(".modal-body");
 const footerTrack = document.getElementById("footerTrack");
 const footerRobot = document.getElementById("footerRobot");
 const footerText = document.getElementById("footerText");
@@ -47,9 +51,6 @@ const doorPreviewCache = new Map();
 let activeObjectUrl = null;
 let currentDay = null;
 let storedPasswords = loadStoredPasswords();
-let unityInstance = null;
-let unityLoaderScript = null;
-let unityMountedDay = null;
 let dateGateReady = !ENFORCE_SERVER_DATE_LIMIT;
 let maxActiveDay = ENFORCE_SERVER_DATE_LIMIT ? 0 : 24;
 let footerRobotState = null;
@@ -87,12 +88,13 @@ function openDay(day) {
   resetModalState();
   setGameSource(day);
   modal.showModal();
+  updateGameSize();
   autoUnlockIfStored(day);
 }
 
 function resetModalState() {
   if (!modal.open) {
-    teardownUnity();
+    teardownGame();
   }
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
@@ -104,7 +106,7 @@ function resetModalState() {
   dayImage.setAttribute("aria-hidden", "true");
   dayInput.value = "";
   unlockHint.style.display = "none";
-  gamePanel.hidden = false;
+  setGamePanelHidden(false);
   replayGameLink.hidden = true;
 }
 
@@ -191,8 +193,9 @@ async function showImageForPassword(password, day) {
   dayImage.alt = `Obrazek pro den ${day}`;
   dayImage.hidden = false;
   dayImage.removeAttribute("aria-hidden");
-  gamePanel.hidden = true;
+  setGamePanelHidden(true);
   replayGameLink.hidden = false;
+  updateGameSize();
   setDoorPreview(day, blob);
 }
 
@@ -226,16 +229,17 @@ function registerEvents() {
         if (type === "keydown" && event.key === "Enter") {
           handleUnlock(event);
         }
-        // Stop Unity's global listeners from stealing keyboard events while typing.
+        // Stop the game's global listeners from stealing keyboard events while typing.
         event.stopPropagation();
       },
       true,
     );
   });
   closeModal.addEventListener("click", () => modal.close());
+  setupGameSizing();
   modal.addEventListener("close", () => {
     resetModalState();
-    teardownUnity();
+    teardownGame();
   });
   if (finaleSubmit && finaleInput) {
     const submitFinale = (event) => {
@@ -592,97 +596,164 @@ async function autoUnlockIfStored(day) {
 function setGameSource(day) {
   const url = `games/${day}/index.html`;
   replayGameLink.href = url;
-  mountUnityGame(day);
+  mountGameFrame(day, url);
 }
 
-function mountUnityGame(day) {
-  teardownUnity();
-  unityMountedDay = day;
+// Every game is a self-contained page (games/N/index.html) shown in an iframe.
+// Removing the iframe on close stops the game, its audio and its listeners.
+function mountGameFrame(day, url) {
+  teardownGame();
   gamePanel.innerHTML = `
-    <div class="unity-shell">
-      <canvas id="unity-canvas" tabindex="-1"></canvas>
-      <div id="unity-loading-bar" class="unity-loading">
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning" class="unity-warning"></div>
+    <div class="game-shell">
+      <iframe title="Hra dne ${day}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div class="game-loading" role="status">Načítám hru…</div>
     </div>
   `;
-
-  const canvas = gamePanel.querySelector("#unity-canvas");
-  const loadingBar = gamePanel.querySelector("#unity-loading-bar");
-  const progressBarFull = gamePanel.querySelector("#unity-progress-bar-full");
-  const warningBanner = gamePanel.querySelector("#unity-warning");
-
-  const unityShowBanner = (msg, type) => {
-    warningBanner.textContent = msg || "";
-    warningBanner.classList.toggle("error", type === "error");
-    warningBanner.classList.toggle("warning", type === "warning");
-    warningBanner.style.display = msg ? "block" : "none";
-    if (msg && type !== "error") {
-      setTimeout(() => {
-        warningBanner.textContent = "";
-        warningBanner.style.display = "none";
-      }, 5000);
-    }
-  };
-
-  const buildName = `Day_${day}`;
-  const baseUrl = `games/${day}`;
-  const buildUrl = `${baseUrl}/Build`;
-  const loaderUrl = `${buildUrl}/${buildName}.loader.js`;
-  const config = {
-    arguments: [],
-    dataUrl: `${buildUrl}/${buildName}.data.unityweb`,
-    frameworkUrl: `${buildUrl}/${buildName}.framework.js.unityweb`,
-    codeUrl: `${buildUrl}/${buildName}.wasm.unityweb`,
-    streamingAssetsUrl: `${baseUrl}/StreamingAssets`,
-    companyName: "DefaultCompany",
-    productName: "Project Radiance",
-    productVersion: "1.0",
-    showBanner: unityShowBanner,
-    matchWebGLToCanvasSize: true,
-  };
-
-  canvas.style.width = "100%";
-  canvas.style.height = "100%";
-  canvas.width = canvas.clientWidth;
-  canvas.height = canvas.clientHeight;
-  loadingBar.style.display = "block";
-
-  const script = document.createElement("script");
-  unityLoaderScript = script;
-  script.src = loaderUrl;
-  script.onload = () => {
-    createUnityInstance(canvas, config, (progress) => {
-      progressBarFull.style.width = 100 * progress + "%";
-    })
-      .then((instance) => {
-        unityInstance = instance;
-        loadingBar.style.display = "none";
-      })
-      .catch((message) => {
-        alert(message);
-      });
-  };
-  script.onerror = () => {
-    unityShowBanner("Nepodarilo se nacist hru.", "error");
-    loadingBar.style.display = "none";
-  };
-  document.body.appendChild(script);
+  const frame = gamePanel.querySelector("iframe");
+  const loading = gamePanel.querySelector(".game-loading");
+  frame.addEventListener("load", () => {
+    loading.hidden = true;
+    focusGameFrame();
+  });
+  frame.src = url;
+  updateGameSize();
 }
 
-function teardownUnity() {
-  unityMountedDay = null;
-  if (unityInstance?.Quit) {
-    unityInstance.Quit().catch(() => {});
+// Hand keyboard focus to the game so it reacts without an extra click.
+function focusGameFrame() {
+  const frame = gamePanel.querySelector("iframe");
+  if (!frame) {
+    return;
   }
-  unityInstance = null;
-  if (unityLoaderScript?.parentNode) {
-    unityLoaderScript.parentNode.removeChild(unityLoaderScript);
+  try {
+    frame.focus();
+    frame.contentWindow?.focus();
+  } catch (error) {
+    /* focus is best effort */
   }
-  unityLoaderScript = null;
+}
+
+// ---- Game size and full screen ----
+// The game has a base size of 640x360 and is shown at a whole multiple of it (see gamesize.js).
+const DIALOG_MARGIN = 16; // space the dialog keeps from the viewport edge
+
+function gameShell() {
+  return gamePanel.querySelector(".game-shell");
+}
+
+function isGameFullscreen() {
+  const shell = gameShell();
+  return Boolean(shell) && document.fullscreenElement === shell;
+}
+
+function setGamePanelHidden(hidden) {
+  gamePanel.hidden = hidden;
+  gameToolbar.hidden = hidden || !document.fullscreenEnabled;
+}
+
+function setGameVars(element, size) {
+  element.style.setProperty("--game-w", `${size.cssW.toFixed(3)}px`);
+  element.style.setProperty("--game-h", `${size.cssH.toFixed(3)}px`);
+}
+
+// Height of everything in the dialog except the game (or the unlocked image).
+function dialogChromeHeight(main) {
+  const bodyStyle = getComputedStyle(modalBody);
+  const gap = parseFloat(bodyStyle.rowGap) || 0;
+  let total = modalHead.offsetHeight + parseFloat(bodyStyle.paddingTop) + parseFloat(bodyStyle.paddingBottom);
+  let visible = 0;
+  for (const child of modalBody.children) {
+    if (child === main) {
+      visible += 1;
+    } else if (child.getClientRects().length > 0 && getComputedStyle(child).position !== "absolute") {
+      const style = getComputedStyle(child);
+      total += child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+      visible += 1;
+    }
+  }
+  return total + gap * Math.max(visible - 1, 0);
+}
+
+function updateGameSize() {
+  const dpr = window.devicePixelRatio || 1;
+  if (isGameFullscreen()) {
+    setGameVars(gameShell(), GameSize.pickGameScale(window.innerWidth, window.innerHeight, dpr));
+    return;
+  }
+  gameShell()?.style.removeProperty("--game-w");
+  gameShell()?.style.removeProperty("--game-h");
+  if (!modal.open) {
+    return;
+  }
+  const bodyStyle = getComputedStyle(modalBody);
+  const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight);
+  const main = gamePanel.hidden ? dayImage : gamePanel;
+  const availW = window.innerWidth - DIALOG_MARGIN - padX;
+  const availH = window.innerHeight - DIALOG_MARGIN - dialogChromeHeight(main);
+  const size = GameSize.pickGameScale(availW, availH, dpr);
+  setGameVars(modal, size);
+  modal.style.setProperty("--dialog-w", `${(size.cssW + padX).toFixed(3)}px`);
+}
+
+async function toggleGameFullscreen() {
+  const shell = gameShell();
+  if (!shell || !document.fullscreenEnabled) {
+    return;
+  }
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await shell.requestFullscreen({ navigationUI: "hide" });
+    }
+  } catch (error) {
+    console.warn("Full screen request failed.", error);
+  }
+}
+
+function syncFullscreenButton() {
+  const on = isGameFullscreen();
+  fullscreenButton.setAttribute("aria-pressed", String(on));
+  fullscreenButton.textContent = on ? "Zavřít celou obrazovku" : "Celá obrazovka";
+}
+
+function setupGameSizing() {
+  gameToolbar.hidden = true;
+  if (!document.fullscreenEnabled) {
+    fullscreenButton.hidden = true; // e.g. iPhone Safari: no Fullscreen API for elements
+  }
+  fullscreenButton.addEventListener("click", toggleGameFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    syncFullscreenButton();
+    updateGameSize();
+    focusGameFrame(); // after either direction the keyboard must reach the game again
+  });
+  window.addEventListener("resize", updateGameSize);
+  window.visualViewport?.addEventListener("resize", updateGameSize);
+  // Browser zoom or moving the window to another screen changes devicePixelRatio.
+  const watchDpr = () => {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    query.addEventListener(
+      "change",
+      () => {
+        updateGameSize();
+        watchDpr();
+      },
+      { once: true },
+    );
+  };
+  watchDpr();
+}
+
+function teardownGame() {
+  if (isGameFullscreen()) {
+    document.exitFullscreen().catch(() => {});
+  }
+  const frame = gamePanel.querySelector("iframe");
+  if (frame) {
+    // Navigate away first so the game page unloads even if removal is delayed.
+    frame.src = "about:blank";
+  }
   gamePanel.innerHTML = "";
 }
 

@@ -9,13 +9,16 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 
 ## Obsah
 
-- `index.html`, `calendar.css`, `calendar.js`, `themes.js` – samotný kalendář (statický web bez buildu).
-- `games/<den>/` – hra pro každý den (Unity WebGL build, `index.html` + `Build/` + `TemplateData/`).
+- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `gamesize.js` – samotný kalendář (statický web bez buildu).
+- `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
+- `tests/gamesize-test.html` – test funkce, která vybírá velikost hry (otevři v prohlížeči nebo `msedge --headless --dump-dom`).
 - `encrypt-image.ps1`, `encrypt-message.ps1` – skripty, které z `private/` vyrobí zašifrované soubory výše (PowerShell).
 - `private/` – **jen na tvém disku**, v `.gitignore`: hesla (`secret.csv`, `final-secret.csv`) a původní obrázky.
 - `tools/build.py` – složí nasaditelnou podobu kalendáře (volitelně jen dny do `--through-day`);
   `tools/check.py` – kontrola odkazů, obsahu a motivů; `tools/unlock.py` – které dny jsou dnes otevřené.
+  `tools/share_engine.py` – volitelně přesune engine Godot exportu do sdílené složky `games/_engine/`
+  (viz [docs/pro-honzu.md](docs/pro-honzu.md), kapitola „Sdílený engine“).
 - `.github/workflows/` – `staging.yml` (testovací web) a `release.yml` (ostré nasazení).
 
 ## Jak to jede
@@ -127,8 +130,8 @@ Zástupný obsah vyrobí `tools/make_placeholders.py`.
 
 ## Velikost
 
-Hry jsou těžké (loni asi 440 MB za 24 dní). GitHub doporučuje držet repozitář i web Pages pod
-zhruba 1 GB a soubor nesmí mít přes 100 MB. Postupné nasazování to trochu zmírní (do webu se hry
+Hry jsou těžké (Godot web export má `.wasm` kolem 40 MB na hru, 24 her je zhruba 1 GB; sdílení enginu mezi hrami (`tools/share_engine.py`, `games/_engine/`) je zapnuté od hry dne 1). GitHub doporučuje držet repozitář i web Pages pod
+zhruba 1 GB a soubor nesmí mít přes 100 MB. `tools/check.py` vypíše velikost `games/` a varuje nad 700 MB celkem nebo nad 90 MB u souboru. Postupné nasazování to trochu zmírní (do webu se hry
 přidávají po dnech), ale repozitář webu roste i tak; věnujte tomu pozornost dřív, než přibude všech 24 her.
 
 ## Jak přispívat
