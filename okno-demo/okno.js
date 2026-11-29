@@ -279,7 +279,7 @@
     },
 
     "theme-2": {
-      desc: "Za oknem se šeří a mráz maluje na sklo ledové květy. Kočka čeká na prahu domku, až se otevřou dveře, a vkluzne do tepla. Na práh dopadne první sněhová vločka.",
+      desc: "Za oknem se šeří a mráz maluje na sklo ledové květy. Kočka čeká na prahu domku, až se otevřou dveře, a vkluzne do tepla. Na obloze se objeví první sněhová vločka.",
       svg() {
         return `
         <rect width="280" height="330" fill="url(#skyG)"/>
@@ -296,7 +296,7 @@
         <g transform="translate(196,262)"><circle data-n="puff" r="5" fill="var(--o-spark)"/></g>
         <g transform="translate(224,296)"><g data-n="flake"><path d="M0,-4 V4 M-3.5,-2 L3.5,2 M-3.5,2 L3.5,-2" stroke="var(--o-spark)" stroke-width="1.2" stroke-linecap="round"/></g></g>
         ${twinkles(9, 8, "var(--o-spark)", 8, 150)}
-        <g transform="translate(224,292)"><use href="#sp" data-n="landed" fill="var(--o-spark)"/></g>`;
+        `;
       },
       play(T) {
         const cx = (x) => ({ transform: tr(x, 0) });
@@ -321,8 +321,7 @@
         T("h-spill", [[0, { opacity: 0 }], [8.6, { opacity: 0 }], [9.8, { opacity: 0.95 }], [12.9, { opacity: 0.95 }], [14, { opacity: 0.3 }]]);
         T("h-win", [[0, { opacity: 0.3 }], [8.4, { opacity: 0.3 }], [9.6, { opacity: 0.9 }], [14, { opacity: 0.9 }]]);
         T("h-peek", [[0, { opacity: 0 }], [14, { opacity: 0 }]]);
-        T("flake", [[0, { opacity: 0, transform: tr(-72, -250, 1, 0) }], [13.4, { opacity: 0, transform: tr(-72, -250, 1, 0) }], [13.9, { opacity: 1, transform: tr(-72, -250, 1, 0) }], [14.7, { opacity: 1, transform: tr(-62, -170, 1, 120) }, "ease-in-out"], [15.6, { opacity: 1, transform: tr(-82, -80, 1, 260) }], [16.4, { opacity: 1, transform: tr(0, 0, 1, 380) }, "ease-out"], [16.45, { opacity: 0, transform: tr(0, 0, 1, 380) }]]);
-        T("landed", [[0, { opacity: 0, transform: tr(0, 0, 0) }], [16.4, { opacity: 0, transform: tr(0, 0, 0) }], [16.8, { opacity: 1, transform: tr(0, 0, 1.4) }]]);
+        T("flake", [[0, { opacity: 0, transform: tr(-60, -252, 1, 0) }], [13.4, { opacity: 0, transform: tr(-60, -252, 1, 0) }], [14.2, { opacity: 1, transform: tr(-60, -252, 1, 0) }, "ease-out"], [17, { opacity: 1, transform: tr(-70, -214, 1, 110) }]]);
         T("fog-fade", [[0, { opacity: 1 }]]);
       },
       frost: "grow",
