@@ -108,7 +108,7 @@ nepředává.
   zhruba **1 GB**, což je na hranici toho, co GitHub unese (repozitář i Pages doporučují držet se pod
   zhruba 1 GB). Jeden soubor v repozitáři nesmí přesáhnout 100 MB.
 - Proto je připravené **sdílení enginu** mezi hrami (jedno `.wasm` pro všechny), viz další kapitola.
-  Dokud Ondra neřekne, že se to zavádí, exportuj běžně a nic nesdílej.
+  Sdílení je **zapnuté od hry dne 1**: každá další hra se s tím enginem porovná a sdílí ho.
 - `tools/check.py` vypíše celkovou velikost `games/` a **varuje** nad 700 MB celkem nebo nad 90 MB
   u jednoho souboru (jen varování). Držet `.pck` malé (komprimované textury a zvuky) pomáhá.
 
@@ -150,8 +150,9 @@ tvoje exporty opravdu bajt po bajtu stejné v částech enginu**. Co k tomu pot�
 9. **Změna verze Godotu** uprostřed: nepřepisuj sdílený engine. Novou verzi dáme vedle
    (`python tools/share_engine.py <N> --version <nová>`) a po jedné ji dostanou jen nové hry.
 
-Stav: nástroje jsou připravené a vyzkoušené na exportu hry dne 1, **zatím ale žádná hra sdílený engine
-nepoužívá**. Kdy se to zapne (a od které hry), rozhodne Ondra.
+Stav: sdílený engine je zapnutý. Hra dne 1 ho založila (`games/_engine/4.7.2/`), takže **každou další hru
+po exportu pošli přes `python tools/share_engine.py <N>`** a commitni výsledek. Když se tvůj `.wasm` od
+sdíleného liší, skript to řekne a nic nezmění; pak se ozvi (nejspíš jde o jinou verzi nebo debug export).
 
 ## Jak hru vyzkoušet
 

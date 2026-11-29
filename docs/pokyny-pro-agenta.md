@@ -48,13 +48,14 @@ Size: an export is about 40 MB of `.wasm` per game, so 24 games are roughly 1 GB
 the size of `games/` and warns above 700 MB in total or 90 MB for one file (GitHub rejects files over
 100 MB). Warnings are not errors.
 
-### Shared engine (prepared, not switched on)
+### Shared engine (on since day 1)
 
 Godot exports of the same version and template carry a byte-identical engine (`.js`, `.wasm`, two
 `*.worklet.js`). It can live once in `games/_engine/<version>/` as `godot.js`, `godot.wasm`,
 `godot.audio.worklet.js`, `godot.audio.position.worklet.js`, with each game keeping only `index.html`, its
-`.pck` and icons. **No game uses it yet; the owner decides when and from which game.** Do not convert a game
-unasked.
+`.pck` and icons. **It is switched on: day 1 defined `games/_engine/4.7.2/`.** When you add or replace a game,
+run `python tools/share_engine.py N` after copying the export in; if it refuses (wasm differs), leave the
+game standalone and tell the owner why. Never overwrite files in `games/_engine/<version>/`.
 
 How it works (checked against the Godot 4.7.2 loader): `Engine.load(basePath)` fetches `<basePath>.wasm`,
 `locateFile` maps the audio worklets and the js to `<basePath>.*`, and the pack is `mainPack` or

@@ -128,7 +128,7 @@ Zástupný obsah vyrobí `tools/make_placeholders.py`.
 
 ## Velikost
 
-Hry jsou těžké (Godot web export má `.wasm` kolem 40 MB na hru, 24 her je zhruba 1 GB; sdílení enginu mezi hrami (`tools/share_engine.py`, `games/_engine/`) je připravené, ale zatím ho žádná hra nepoužívá). GitHub doporučuje držet repozitář i web Pages pod
+Hry jsou těžké (Godot web export má `.wasm` kolem 40 MB na hru, 24 her je zhruba 1 GB; sdílení enginu mezi hrami (`tools/share_engine.py`, `games/_engine/`) je zapnuté od hry dne 1). GitHub doporučuje držet repozitář i web Pages pod
 zhruba 1 GB a soubor nesmí mít přes 100 MB. `tools/check.py` vypíše velikost `games/` a varuje nad 700 MB celkem nebo nad 90 MB u souboru. Postupné nasazování to trochu zmírní (do webu se hry
 přidávají po dnech), ale repozitář webu roste i tak; věnujte tomu pozornost dřív, než přibude všech 24 her.
 
