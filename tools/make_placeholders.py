@@ -5,10 +5,10 @@
       --images DIR   writes 24 numbered PNGs (1.png .. 24.png), styled with the palette of each week
                      (read from calendar.css and themes.js). They are plaintext, so DIR belongs in
                      private/. Encrypt them afterwards with encrypt-image.ps1.
-      --games        writes a stub for every day that has no game yet: games/<day>/index.html and
-                     games/<day>/Build/Day_<day>.loader.js. The loader fakes Unity's
-                     createUnityInstance() and draws "placeholder" on the canvas. Days that already
-                     have a game folder are never touched, so a real build is safe.
+      --games        writes a stub for every day that has no game yet: just games/<day>/index.html,
+                     a static page "Zástupná hra dne N" with <meta name="placeholder">. The calendar
+                     shows games/<day>/index.html in an iframe, so a stub needs nothing else. Days
+                     that already have a game folder are never touched, so a real export is safe.
 
 Needs Pillow for --images (pip install pillow). The stubs and the numbered images are listed in
 placeholders.json; tools/check.py --release refuses to go live while a day that is open still
@@ -31,8 +31,9 @@ STUB_INDEX = """<!DOCTYPE html>
   <meta name="placeholder" content="true">
   <title>Zástupná hra dne {day}</title>
   <style>
-    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f1522; color: #e6ebf5;
-           font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }}
+    html {{ height: 100%; background: #0f1522; color-scheme: dark; }}
+    body {{ margin: 0; height: 100%; display: grid; place-items: center; background: linear-gradient(#1c2740, #0d1424);
+           color: #e6ebf5; font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }}
     h1 {{ font-size: 28px; margin: 0 0 8px; }}
     p {{ margin: 0; color: #9aa6bf; }}
   </style>
@@ -45,37 +46,6 @@ STUB_INDEX = """<!DOCTYPE html>
 </body>
 </html>
 """
-
-STUB_LOADER = """// PLACEHOLDER for the Unity loader of day {day}. It fakes createUnityInstance() so the calendar can be
-// tried before the real game exists. A real Unity WebGL build (Build/Day_{day}.loader.js, ...) replaces
-// this whole folder; remove day {day} from placeholders.json when you do.
-window.createUnityInstance = function (canvas, config, onProgress) {{
-  var w = canvas.width || 960, h = canvas.height || 600;
-  canvas.width = w;
-  canvas.height = h;
-  var ctx = canvas.getContext("2d");
-  if (ctx) {{
-    var g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#1c2740");
-    g.addColorStop(1, "#0d1424");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#e6ebf5";
-    ctx.font = "700 " + Math.round(h * 0.09) + "px system-ui, sans-serif";
-    ctx.fillText("Zástupná hra dne {day}", w / 2, h * 0.46);
-    ctx.fillStyle = "#9aa6bf";
-    ctx.font = Math.round(h * 0.045) + "px system-ui, sans-serif";
-    ctx.fillText("Tady bude hra. Heslo dne ti dá Ondra.", w / 2, h * 0.56);
-  }}
-  if (onProgress) onProgress(1);
-  return Promise.resolve({{
-    Quit: function () {{ return Promise.resolve(); }},
-    SetFullscreen: function () {{}}
-  }});
-}};
-"""
-
 
 def theme_palettes():
     css = (ROOT / "calendar.css").read_text(encoding="utf-8-sig")
@@ -170,9 +140,8 @@ def make_games():
         folder = ROOT / "games" / str(day)
         if folder.exists() and any(p.name != ".gitkeep" for p in folder.iterdir()):
             continue
-        (folder / "Build").mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(STUB_INDEX.format(day=day), encoding="utf-8", newline="\n")
-        (folder / "Build" / f"Day_{day}.loader.js").write_text(STUB_LOADER.format(day=day), encoding="utf-8", newline="\n")
         made += 1
     print(f"wrote {made} game stubs")
     return made

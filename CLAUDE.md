@@ -12,6 +12,8 @@
   owner decides when. Never create or push the `release` branch yourself.
 - Before a commit: `python tools/build.py --web <grafit-games-web checkout> --out _site` and
   `python tools/check.py --site _site` must pass (see README, "Lokální náhled").
+- Every game is a Godot 4 web export (single-threaded): `games/N/index.html` plus the engine and pack
+  files next to it, shown in an iframe by the calendar. Do not hard-code engine file names.
 - Do not add links from this repo to private notes of the owner.
 - Adding or replacing the content of a day (game, image, finale), placeholders, passwords: read
   `docs/pokyny-pro-agenta.md`. Game author's instructions (Czech): `docs/pro-honzu.md`.

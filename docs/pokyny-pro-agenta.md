@@ -20,13 +20,33 @@ One day = three pieces, all keyed by the day number `N` (1 to 24):
 
 | Piece | File(s) | Who makes it |
 | --- | --- | --- |
-| Game | `games/N/index.html`, `games/N/Build/Day_N.{loader.js,framework.js.unityweb,wasm.unityweb,data.unityweb}`, `games/N/TemplateData/` | Honza (Unity WebGL, build name `Day_N`) |
+| Game | `games/N/index.html` plus the engine and pack files Godot exported next to it (`*.js`, `*.wasm`, `*.pck`, `*.png`, `*.worklet.js`) | Honza (Godot 4 Web export) |
 | Image | `images/N.json` (encrypted with the day's password) | owner |
 | Password | one word, kept only in `private/secret.csv` (`day,password`) | owner |
 
 Plus the finale: `messages/finale.json`, encrypted with the final password (`private/final-secret.csv`,
-columns `code,message`). `calendar.js` loads `games/N/Build/Day_N.loader.js` and then calls
-`createUnityInstance`; the page also links `games/N/index.html`.
+columns `code,message`).
+
+### Game contract
+
+All games this year are Godot 4 Web exports (Godot 4.7.2, single-threaded: thread support off, no
+GDExtension; GitHub Pages cannot send the COOP/COEP headers a threaded export needs).
+`calendar.js` shows `games/N/index.html` in an `<iframe allow="autoplay; fullscreen">` inside the
+day's window and removes the iframe when the window closes (this stops the game and its audio). So the
+contract is only:
+
+- `games/N/index.html` exists and is a self-contained page that runs from a plain static server;
+- every file it needs lies next to it in `games/N/` (Godot names them after the html: `index.js`,
+  `index.wasm`, `index.pck`, `index.png`, icons, `*.worklet.js`). Do not rename them, and do not
+  hard-code engine file names anywhere in the calendar or the tools: `build.py` copies the whole
+  `games/N/` folder, whatever it contains, and `check.py` checks the links of every html page in it.
+  This keeps the door open for sharing one engine between games later (not decided; do not implement
+  it unasked);
+- the game shows the day's one-word password to the player; the calendar never learns it.
+
+Size: an export is about 40 MB of `.wasm` per game, so 24 games are roughly 1 GB. `check.py` prints
+the size of `games/` and warns above 700 MB in total or 90 MB for one file (GitHub rejects files over
+100 MB). Warnings are not errors.
 
 Passwords are **one word**. Both `calendar.js` (`normalizePassword`) and `encrypt-*.ps1` normalise:
 strip diacritics, lower-case, remove all whitespace. So `Anděl`, ` ANDEL ` and `andel` are the same
@@ -43,8 +63,8 @@ values are also tabulated in `pro-honzu.md`; **keep the two in sync** when you c
 
 While the real content does not exist, stand-ins keep the calendar testable end to end:
 
-- `games/N/` contains a stub (`index.html` with `<meta name="placeholder">` and a fake
-  `Build/Day_N.loader.js` that draws "Zástupná hra dne N"),
+- `games/N/` contains a stub: a single `index.html` with `<meta name="placeholder">` that says
+  "Zástupná hra dne N" (no loader, no `Build/`),
 - `images/N.json` is an encrypted picture of the number N in the week's palette,
 - `messages/finale.json` is a stand-in message.
 
@@ -58,7 +78,8 @@ whose `games/N/` already has content.
 
 ## Replacing a game with the real build
 
-1. Delete everything in `games/N/` (the stub) and copy the real build in, keeping the layout above.
+1. Delete everything in `games/N/` (the stub) and put the Godot export in, as exported (`index.html`
+   and its sibling files, nothing renamed). Do not touch other days' folders.
 2. Remove `N` from `"games"` in `placeholders.json`.
 3. Verify (below) and open a PR. Do not touch `images/N.json` for this; it is a separate piece.
 
@@ -87,9 +108,18 @@ python tools/check.py --site _site
 
 `check.py` also checks: no half-done day (game without image or the reverse), every stub is listed,
 the themes have palette blocks, storage keys carry the year, and nothing from `private/` is tracked.
-Then try it in a browser through a local server (README, "Lokální náhled"); `?day=15` and
-`?theme=theme-3` work while the date lock is off. Check that the game loads, that the right password
-(also typed in capitals or without diacritics) unlocks the day, and that a wrong one does not.
+Then try it in a browser through a local server (README, "Lokální náhled"; serve with
+`--directory _site`, not with `_site` as the working directory); `?day=15` and `?theme=theme-3` work
+while the date lock is off. Check that:
+
+- the game loads in the day's window (iframe) without errors in the console, reacts to the keyboard
+  without an extra click, and also works in a narrow window;
+- closing the window stops the game and its audio (the iframe is removed);
+- the right password (also typed in capitals or without diacritics) unlocks the day, and a wrong one
+  does not.
+
+To try a game on its own, serve its folder (`python -m http.server --directory games/N`); Godot web
+exports do not run from `file://`.
 
 ## Going live (owner only)
 

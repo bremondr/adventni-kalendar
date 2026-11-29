@@ -34,6 +34,7 @@ import unlock  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 YEAR = str(unlock.YEAR)
 FILES = ["index.html", "calendar.css", "calendar.js", "themes.js"]
+# games/<day>/ is copied as a whole, whatever the files are (html, js, wasm, pck, png, *.worklet.js ...).
 DIRS = ["games", "images", "messages"]
 REDIRECT = (
     '<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Staging</title>\n'

@@ -10,7 +10,7 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 ## Obsah
 
 - `index.html`, `calendar.css`, `calendar.js`, `themes.js` – samotný kalendář (statický web bez buildu).
-- `games/<den>/` – hra pro každý den (Unity WebGL build, `index.html` + `Build/` + `TemplateData/`).
+- `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
 - `encrypt-image.ps1`, `encrypt-message.ps1` – skripty, které z `private/` vyrobí zašifrované soubory výše (PowerShell).
 - `private/` – **jen na tvém disku**, v `.gitignore`: hesla (`secret.csv`, `final-secret.csv`) a původní obrázky.
@@ -126,8 +126,8 @@ Zástupný obsah vyrobí `tools/make_placeholders.py`.
 
 ## Velikost
 
-Hry jsou těžké (loni asi 440 MB za 24 dní). GitHub doporučuje držet repozitář i web Pages pod
-zhruba 1 GB a soubor nesmí mít přes 100 MB. Postupné nasazování to trochu zmírní (do webu se hry
+Hry jsou těžké (Godot web export má `.wasm` kolem 40 MB na hru, 24 her je zhruba 1 GB; sdílení enginu mezi hrami se teprve rozhodne). GitHub doporučuje držet repozitář i web Pages pod
+zhruba 1 GB a soubor nesmí mít přes 100 MB. `tools/check.py` vypíše velikost `games/` a varuje nad 700 MB celkem nebo nad 90 MB u souboru. Postupné nasazování to trochu zmírní (do webu se hry
 přidávají po dnech), ale repozitář webu roste i tak; věnujte tomu pozornost dřív, než přibude všech 24 her.
 
 ## Jak přispívat
