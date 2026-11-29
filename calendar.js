@@ -6,8 +6,11 @@ const ENFORCE_SERVER_DATE_LIMIT = false; // Flip to false for testing to keep ev
 const ENABLE_SNOW = false; // Snowfall and ground accumulation; switched off during the testing period.
 const ENCRYPTED_DIR = "images";
 const FINAL_MESSAGE_URL = "messages/finale.json";
-const STORAGE_KEY = "calendarUnlocked";
-const FINAL_MESSAGE_STORAGE_KEY = "calendarFinalMessage";
+// Storage keys carry the year because every year's calendar lives on the same origin (grafit.games)
+// and would otherwise read the previous year's passwords and finale message.
+// DO NOT rename these after launch: players would lose their progress. (tools/check.py requires a year.)
+const STORAGE_KEY = "calendarUnlocked-2026";
+const FINAL_MESSAGE_STORAGE_KEY = "calendarFinalMessage-2026";
 const TIME_API_ENDPOINT = "https://worldtimeapi.org/api/timezone/Europe/Prague";
 
 // Cached DOM lookups
@@ -121,6 +124,18 @@ function loadEncryptedPayload(day) {
   return payloadCache.get(day);
 }
 
+// Passwords are always a single word typed by hand, so input is forgiving about case, diacritics
+// and whitespace: "  Příšerně Žluťoučký " -> "prisernezlutoucky" (all whitespace is removed, not just
+// collapsed, which also tolerates a stray space inside the word).
+// encrypt-image.ps1 and encrypt-message.ps1 MUST apply the same steps (see README, "Hesla").
+function normalizePassword(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, "");
+}
+
 async function decryptImage(password, day) {
   if (!window.crypto?.subtle) {
     throw new Error("Prohlizec nepodporuje Web Crypto API.");
@@ -181,7 +196,7 @@ async function handleUnlock(event) {
   }
 
   submitNote.disabled = true;
-  const password = dayInput.value.trim();
+  const password = normalizePassword(dayInput.value);
 
   try {
     await showImageForPassword(password, currentDay);
@@ -901,7 +916,7 @@ async function handleFinaleUnlock() {
   if (!calendarComplete || !finaleInput || !finaleSubmit) {
     return;
   }
-  const password = finaleInput.value.trim();
+  const password = normalizePassword(finaleInput.value);
   if (!password) {
     finaleInput.focus();
     return;

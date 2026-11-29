@@ -2,9 +2,12 @@
 // calendar.css under :root[data-theme="<id>"]) and tags the days it covers, so the
 // games for those days can follow the same theme.
 //
-// To define a theme: set `name` (shown under the title; leave null to hide it) and
+// To define a theme: set `name` (a working label; only shown under the title when SHOW_THEME_NAMES is true) and
 // edit the matching palette block in calendar.css (it also colours the doors of that week).
 // To change when themes switch, edit `startDay` (the first December day a theme is active).
+
+// Theme names are not shown to players (decision of the owner); they stay as working labels.
+const SHOW_THEME_NAMES = false;
 
 // The 24 days are split into four "weeks" of six days (not calendar weeks). Names are drafts
 // (see poznamky.md for the intended mood of each week).
@@ -45,7 +48,8 @@ function applyPageTheme(theme) {
   document.documentElement.dataset.theme = theme.id;
   const label = document.getElementById("themeName");
   if (label) {
-    label.textContent = theme.name || "";
-    label.hidden = !theme.name;
+    const text = SHOW_THEME_NAMES ? theme.name : "";
+    label.textContent = text || "";
+    label.hidden = !text;
   }
 }

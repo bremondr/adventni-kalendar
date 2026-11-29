@@ -8,7 +8,9 @@ Verifies that
   1. every local reference (href/src/url()) in the site's HTML and CSS resolves to a file,
   2. no day is half-done (a game without its encrypted image, or the other way round),
   3. the themes in themes.js start at day 1 and have a palette block in calendar.css,
-  4. nothing from private/ is tracked by git (this repo is public).
+  4. nothing from private/ is tracked by git (this repo is public),
+  5. every localStorage/sessionStorage key in calendar.js contains the year,
+  6. normalizePassword() in calendar.js matches a Python reference (when node is available).
 With --release it also requires that the date lock is on, and that every day open today
 (Prague time, or --through-day N) is complete, plus the finale from day 24. Days that are
 not open yet may be missing: the calendar is released a few days at a time.
@@ -114,6 +116,50 @@ def check_private():
         problems.append(f"private files are tracked/staged ({len(leaked)}), e.g. {leaked[0]}")
 
 
+def check_storage_keys():
+    """Storage keys must carry the year: all years share one origin (grafit.games)."""
+    js = (ROOT / "calendar.js").read_text(encoding="utf-8-sig")
+    consts = dict(re.findall(r'const\s+(\w+)\s*=\s*"([^"]*)"', js))
+    names = set()
+    for m in re.finditer(r'(?:local|session)Storage\.\w+\(\s*(?:"([^"]+)"|(\w+))', js):
+        names.add(m.group(1) or m.group(2))
+    if not names:
+        problems.append("calendar.js: no storage keys found (check_storage_keys is out of date?)")
+    for name in sorted(names):
+        value = consts.get(name, name)
+        if not re.search(r"(?<!\d)20\d\d(?!\d)", value):
+            problems.append(f"calendar.js: storage key {name} = {value!r} must contain the year")
+
+
+def check_password_normalization():
+    """Compare normalizePassword() in calendar.js with a Python reference (needs node; skipped without)."""
+    import json
+    import shutil
+    import unicodedata
+    node = shutil.which("node")
+    if not node:
+        print("  (node not found: password normalization check skipped)")
+        return
+    js = (ROOT / "calendar.js").read_text(encoding="utf-8-sig")
+    m = re.search(r"function normalizePassword\(.*?\n}\n", js, re.S)
+    if not m:
+        problems.append("calendar.js: normalizePassword() not found")
+        return
+    samples = ["Příšerně Žluťoučký", "  PŘÍŠERNĚ  ", "žščřůě", "ŽŠČŘŮĚ", "Ahoj Světe", "a\tb\u00a0c", "", "Zimní", "ÁÉÍÓÚÝ ďťň"]
+    script = m.group(0) + "\nconsole.log(JSON.stringify(%s.map(normalizePassword)));" % json.dumps(samples)
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0:
+        problems.append(f"normalizePassword() failed in node: {out.stderr.strip()[:200]}")
+        return
+    got = json.loads(out.stdout)
+    for sample, actual in zip(samples, got):
+        decomposed = unicodedata.normalize("NFD", sample)
+        stripped = "".join(c for c in decomposed if not unicodedata.category(c).startswith("M"))
+        expected = "".join(stripped.lower().split())
+        if actual != expected:
+            problems.append(f"normalizePassword({sample!r}) = {actual!r}, expected {expected!r}")
+
+
 def check_release():
     js = (ROOT / "calendar.js").read_text(encoding="utf-8-sig")
     if not re.search(r"const\s+ENFORCE_SERVER_DATE_LIMIT\s*=\s*true\b", js):
@@ -132,6 +178,8 @@ def main() -> int:
     check_content(unlock.resolve(args.through_day) if args.release else None)
     check_themes()
     check_private()
+    check_storage_keys()
+    check_password_normalization()
     if args.release:
         check_release()
     print(f"checked {n} html/css files")

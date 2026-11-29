@@ -49,6 +49,22 @@ function Get-ContentType {
     }
 }
 
+# Must match normalizePassword() in calendar.js: strip diacritics (FormD + drop combining marks),
+# lower-case, remove all whitespace. Players type the password by hand, so it is forgiving.
+function ConvertTo-NormalizedPassword {
+    param([string]$Value)
+    $decomposed = $Value.Normalize([System.Text.NormalizationForm]::FormD)
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $decomposed.ToCharArray()) {
+        $cat = [System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($ch)
+        $isMark = ($cat -eq [System.Globalization.UnicodeCategory]::NonSpacingMark) -or ($cat -eq [System.Globalization.UnicodeCategory]::SpacingCombiningMark) -or ($cat -eq [System.Globalization.UnicodeCategory]::EnclosingMark)
+        if (-not $isMark) {
+            [void]$sb.Append($ch)
+        }
+    }
+    return ($sb.ToString().ToLowerInvariant() -replace '\s+', '')
+}
+
 function Protect-File {
     param(
         [string]$FilePath,
@@ -119,6 +135,10 @@ foreach ($entry in $records) {
     $password = $entry.password
     if ([string]::IsNullOrWhiteSpace($password)) {
         throw "Missing password for day $day."
+    }
+    $password = ConvertTo-NormalizedPassword $password
+    if ([string]::IsNullOrEmpty($password)) {
+        throw "Password for day $day is empty after normalization."
     }
 
     $pattern = "$day.*"
