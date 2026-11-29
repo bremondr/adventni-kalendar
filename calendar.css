@@ -620,6 +620,13 @@ footer {
 
 }
 
+/* On phones the string of lights would overlap the title, so push the page down */
+@media (max-width: 600px) {
+  header {
+    padding-top: 84px;
+  }
+}
+
 /* Snow (pure CSS for a tiny festive vibe) */
 .snow {
   pointer-events: none;
