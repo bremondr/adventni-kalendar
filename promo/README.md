@@ -1,0 +1,54 @@
+# promo/ – QR kódy a plakát k animaci „okno do adventu“
+
+Nic z `promo/` se nenasazuje na web (`tools/build.py` ho nekopíruje). Cíl všech QR kódů je animace v [`okno/`](../okno/).
+
+## Adresy
+
+| Co | Adresa |
+|---|---|
+| ostrá (na plakát) | <https://grafit.games/calendar/2026/okno/> |
+| staging (zkoušení) | <https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/> |
+
+Tlačítko na konci příběhu vede na `/calendar/` (grafit.games) nebo `../` (jinde); viz README v kořeni, kapitola Okno.
+
+## QR kódy (`qr/`)
+
+`okno-produkce.{svg,png}` a `okno-staging.{svg,png}`: korekce chyb Q, tichá zóna 4 moduly (je součástí obrázku),
+černá na bílé, bez loga, PNG 2009×2009 px. **Na tisk používej SVG** (vektor, ostré v libovolné velikosti).
+
+Obnova po změně adresy: uprav `TARGETS` v `make_qr.py` a spusť
+
+```powershell
+pip install segno        # jediná závislost, po instalaci jde skript spustit i bez internetu
+python promo/make_qr.py
+```
+
+**Před tiskem vždy otestuj QR telefonem z vytištěného papíru** (ideálně dvěma různými telefony, z odstupu odpovídajícího
+tomu, odkud se bude číst). Zkontroluj, že se otevře správná stránka. Automaticky bylo ověřeno jen dekódování obrázků
+(OpenCV), ne tisk ani telefon. Pozor: QR s kratší adresou je jednodušší a čitelnější, adresu proto bez důvodu neprodlužuj.
+
+## Plakát (`poster/`)
+
+Zdroj: `poster/poster.html` (CSS) + `poster/build.py` (dosadí obsah a velikost, vykreslí přes headless Edge).
+Obě velikosti jsou ze stejného zdroje, všechno je v jednotkách 1 % šířky ořezu, takže A4 je přesná zmenšenina A3.
+
+```powershell
+python promo/poster/build.py          # cesta k Edge je v build.py, jinak --edge "C:\...\msedge.exe"
+```
+
+Výstup v `poster/out/`:
+
+- `plakat-a-a3.pdf`, `plakat-a-a4.pdf` – **varianta A**: velká scéna (okno, týden 4, noc) a QR dole,
+- `plakat-b-a3.pdf`, `plakat-b-a4.pdf` – **varianta B**: čistě typografická, QR uprostřed,
+- `nahled-a.png`, `nahled-b.png` – náhled celé stránky včetně ořezových značek.
+
+Tisková stránka PDF = formát + 10 mm na každé straně (A3 → 317 × 440 mm, A4 → 230 × 317 mm). Pozadí přesahuje ořez o
+**3 mm** (spadávka), **ořezové značky** jsou v tom okraji, text a QR jsou nejméně **5 mm** uvnitř ořezu.
+Tiskárně řekni, že PDF obsahuje spadávku a značky; pokud tiskne bez nich, ořízni podle značek nebo dej `--slug` pryč
+(upravit `SLUG` v `build.py` a značky). Barvy jsou RGB (Edge neumí CMYK); tiskárna je převede, tmavě modrá může vyjít tmavší.
+
+Scéna `poster/scena.png` je snímek stránky `okno/?week=4&t=9` (headless Edge, 2× zvětšení, ořez na okno). Obnova: vyrenderuj
+stránku znovu (`--screenshot`, okno 1200×1800, `--force-device-scale-factor=2`) a ořízni horních 60 % scény.
+`poster/logo-grafit.png` je logo z `grafit-games-web/assets/logos/`.
+
+Obsah plakátu (texty, datum a místo akce) je natvrdo v `poster/build.py`.

@@ -246,6 +246,28 @@ def check_password_normalization():
             problems.append(f"normalizePassword({sample!r}) = {actual!r}, expected {expected!r}")
 
 
+def check_okno(site: Path):
+    """The poster animation okno/ is public: it must be built, indexable, shareable and free of demo leftovers."""
+    page = next(iter(site.glob("calendar/*/okno/index.html")), None) or site / "okno" / "index.html"
+    if not page.is_file():
+        problems.append("okno/index.html is missing from the built site (build.py must always copy okno/)")
+        return
+    html = page.read_text(encoding="utf-8-sig")
+    if re.search(r"""name=["']robots["'][^>]*noindex""", html, re.I):
+        problems.append("okno/index.html: must not be noindex")
+    for prop in ("og:title", "og:description", "og:image", "og:url"):
+        if f'property="{prop}"' not in html:
+            problems.append(f"okno/index.html: missing <meta property=\"{prop}\">")
+    if 'content="https://grafit.games/assets/og-advent-2026.png"' not in html:
+        problems.append("okno/index.html: og:image must be https://grafit.games/assets/og-advent-2026.png")
+    for f in (ROOT / "okno").iterdir():
+        if re.search(r"demo", f.read_text(encoding="utf-8-sig", errors="replace"), re.I):
+            problems.append(f"okno/{f.name}: mentions 'demo' (the page is public, not a demo)")
+    js = (ROOT / "okno" / "okno.js").read_text(encoding="utf-8-sig")
+    if 'LIVE_CALENDAR_URL = "/calendar/"' not in js or 'id="cta" href="../"' not in html:
+        problems.append("okno: the end button must lead to ../ (staging) and /calendar/ on grafit.games (LIVE_CALENDAR_URL in okno.js)")
+
+
 def check_release():
     js = (ROOT / "calendar.js").read_text(encoding="utf-8-sig")
     if not re.search(r"const\s+ENFORCE_SERVER_DATE_LIMIT\s*=\s*true\b", js):
@@ -267,6 +289,7 @@ def main() -> int:
     check_games_size()
     check_godot_games()
     check_themes()
+    check_okno(Path(args.site).resolve())
     check_private()
     check_storage_keys()
     check_password_normalization()
