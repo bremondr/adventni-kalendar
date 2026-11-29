@@ -125,9 +125,17 @@ body {
 .blink { animation: blink 5s ease-in-out var(--d, 0s) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 
+.sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 8s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes sway { from { transform: skewX(-.7deg); } to { transform: skewX(.7deg); } }
+.steam { animation: steam 4.2s ease-out var(--d, 0s) infinite; opacity: 0; }
+@keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
+
 .is-paused *, .is-paused { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .flame, .glow, .leaf, .flake, .drift, .tw, .blink { animation: none !important; }
+  :root:not(.force-motion) .flame, :root:not(.force-motion) .glow, :root:not(.force-motion) .leaf,
+  :root:not(.force-motion) .flake, :root:not(.force-motion) .drift, :root:not(.force-motion) .tw,
+  :root:not(.force-motion) .blink, :root:not(.force-motion) .sway, :root:not(.force-motion) .steam { animation: none !important; }
+  :root:not(.force-motion) .steam { opacity: .35; }
   .end, .end.is-on { transition: none; }
 }

@@ -132,7 +132,7 @@ Procedural SVG plus the Web Animations API, no libraries, no images, no sound (a
   (`themeForDay`, `readThemeOverride`). The scene colours are `--o-*` in `okno.css`, one block per theme; when a palette
   in `calendar.css` changes, check them.
 - Week: today in Prague (before 1 Dec week 1, after 24 Dec week 4). `?week=1..4`, `?day=N`, `?theme=...` always work;
-  `?t=SECONDS` freezes the story at that time (use it for screenshots, `?t=17` is the end card).
+  `?t=SECONDS` freezes the story at that time (use it for screenshots, `?t=17` is the end card); `?motion=1` plays it despite `prefers-reduced-motion`.
 - The link to the calendar is `CALENDAR_URL` in `okno.js` and `href` of `#cta` in `index.html` (staging: `../`).
   When the page moves to the live site, set both to `/calendar/`.
 - Each story is a function `play(T)` in `SCENES` (`okno.js`); `T(name, [[seconds, {css}, easing], ...])` animates the

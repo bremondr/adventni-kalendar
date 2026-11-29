@@ -8,7 +8,8 @@
 // be paused (hidden tab), skipped or replayed by setting currentTime. Ambient motion (flames, leaves,
 // snow, twinkling) is CSS and loops by itself.
 //
-// Testing: ?week=1..4 or ?day=N pick the week; ?t=SECONDS freezes the story at that moment.
+// Testing: ?week=1..4 or ?day=N pick the week; ?t=SECONDS freezes the story at that moment;
+// ?motion=1 plays the animation even when the system asks for reduced motion.
 (() => {
   "use strict";
 
@@ -373,6 +374,7 @@
         return `
         <rect width="280" height="330" fill="url(#skyG)"/>
         ${twinkles(14, 17, "var(--o-spark)", 8, 150)}
+        <g data-n="comet"><g transform="rotate(-18)"><path d="M0,0 C-40,2 -90,4 -170,12 C-90,10 -40,-6 0,-3Z" fill="url(#cometG)"/><path d="M0,0 C-30,-6 -80,-12 -140,-26 C-80,-4 -30,2 0,0Z" fill="url(#cometG)" opacity=".5"/><circle r="9" fill="#ffe2a0" opacity=".25"/><circle r="4.6" fill="#fff7e0"/></g></g>
         <g transform="translate(60,60)"><circle r="16" fill="#fff7e0" opacity=".08"/><path d="M0,-11 A11,11 0 1 0 8,8 A8.5,8.5 0 1 1 0,-11Z" fill="#fff0c0"/></g>
         <g transform="translate(205,84)"><use href="#sp" data-n="topstar" fill="#ffe2a0"/></g>
         ${ridge(226, 10, 0.022, 2, "var(--o-far)")}
@@ -417,6 +419,7 @@
         T("figure-m", [[0, p(0, 0), "linear"], [10.5, p(0, 0), "ease-in-out"], [12.2, p(-44, 0), "ease-in-out"], [12.8, p(-44, 0), "ease-in-out"], [14.0, p(0, 0)]]);
         T("figure-b", [[0, p(0, 0)], ...walkBob(10.6, 12.1), [12.2, p(0, 0)], ...walkBob(12.9, 14), [14.1, p(0, 0)]]);
         T("gift-held", [[0, { opacity: 0 }], [12.5, { opacity: 0 }], [12.51, { opacity: 1 }]]);
+        T("comet", [[0, { transform: tr(330, 30) }, "linear"], [17, { transform: tr(150, 112) }]]);
         T("topstar", [[0, { opacity: 0, transform: tr(0, 0, 0) }], [14.8, { opacity: 0, transform: tr(0, 0, 0) }], [15.6, { opacity: 1, transform: tr(0, 0, 3.2) }, "ease-out"], [16.6, { opacity: 1, transform: tr(0, 0, 2.4) }]]);
       },
       frost: "static",
@@ -427,10 +430,32 @@
   const CANDLES = [[74, 484, 0.9], [136, 525, 1], [224, 525, 1], [286, 484, 0.9]];
 
   function wreath(lit) {
-    let berries = "";
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + 0.3;
-      berries += `<circle cx="${f1(180 + Math.cos(a) * 118)}" cy="${f1(497 + Math.sin(a) * 30)}" r="2.6"/>`;
+    const rand = rng(41);
+    let sprigs = "", deco = "";
+    const greens = ["#173424", "#245234", "#2f6a40", "#3d7f4f", "#56995f"];
+    for (let i = 0; i < 150; i++) {
+      const t = (i / 150) * Math.PI * 2;
+      const r = 1 + (rand() - 0.5) * 0.16;
+      const x = 180 + Math.cos(t) * 118 * r;
+      const y = 497 + Math.sin(t) * 30 * r;
+      const ang = t + Math.PI / 2 + (rand() - 0.5) * 1.8;
+      const len = 11 + rand() * 9;
+      sprigs += `<path d="M${f1(x)},${f1(y)} l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * 0.6)}" stroke="${greens[i % 5]}" stroke-width="${f1(1.6 + rand() * 1.4)}" stroke-linecap="round"/>`;
+    }
+    for (let i = 0; i < 9; i++) {           // berry clusters
+      const t = (i / 9) * Math.PI * 2 + 0.5;
+      const x = 180 + Math.cos(t) * 118, y = 497 + Math.sin(t) * 30;
+      deco += `<g fill="#c0282f"><circle cx="${f1(x)}" cy="${f1(y)}" r="3"/><circle cx="${f1(x + 4)}" cy="${f1(y - 2.5)}" r="2.6"/><circle cx="${f1(x - 3.5)}" cy="${f1(y - 3)}" r="2.4"/></g><circle cx="${f1(x - 0.8)}" cy="${f1(y - 1)}" r=".9" fill="#ff9a8c"/>`;
+    }
+    for (let i = 0; i < 6; i++) {           // pine cones
+      const t = (i / 6) * Math.PI * 2 + 1.1;
+      const x = 180 + Math.cos(t) * 119, y = 497 + Math.sin(t) * 30;
+      deco += `<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(rand() * 80 - 40)})"><ellipse rx="4.4" ry="6.6" fill="#6a4328"/><path d="M-3.4,-3 H3.4 M-3.8,0 H3.8 M-3.2,3 H3.2" stroke="#3e2615" stroke-width="1"/><ellipse cx="-1.4" cy="-2.4" rx="1.1" ry="2" fill="#a2704a" opacity=".7"/></g>`;
+    }
+    for (let i = 0; i < 7; i++) {           // gold baubles
+      const t = (i / 7) * Math.PI * 2 + 0.2;
+      const x = 180 + Math.cos(t) * 118, y = 497 + Math.sin(t) * 30;
+      deco += `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.2" fill="#d6a845"/><circle cx="${f1(x - 1.3)}" cy="${f1(y - 1.5)}" r="1.5" fill="#fff0b8"/>`;
     }
     let candles = "", glows = "", flames = "";
     CANDLES.forEach(([x, y, s], i) => {
@@ -438,10 +463,11 @@
       const isLit = k <= lit;
       const h = isLit ? 45 - (lit - k) * 5 : 46;
       candles += `<g transform="translate(${x},${y}) scale(${s})">
-        <ellipse cx="0" cy="2" rx="12.5" ry="4.2" fill="#b28b4c"/><ellipse cx="0" cy="1" rx="10" ry="3" fill="#d3ad68"/>
-        <rect x="-7" y="${-h}" width="14" height="${h}" fill="url(#candleG)"/>
-        <ellipse cx="0" cy="${-h}" rx="7" ry="2.3" fill="#e65a52"/>
-        <path d="M-2.6,${-h} h5 v1 l-2.5,${isLit ? 7 : 0} l-2.5,-1Z" fill="#f0786c" opacity="${isLit ? 0.9 : 0}"/>
+        <ellipse cx="0" cy="3" rx="13.5" ry="4.6" fill="#7e5d2c"/><ellipse cx="0" cy="1.6" rx="12" ry="3.8" fill="#c79a4e"/><ellipse cx="0" cy="1" rx="9.5" ry="2.8" fill="#e6c27a"/>
+        <rect x="-7.5" y="${-h}" width="15" height="${h}" fill="url(#candleG)"/>
+        <rect x="-4.6" y="${-h + 2}" width="2" height="${h - 5}" rx="1" fill="#fff" opacity=".28"/>
+        <ellipse cx="0" cy="${-h}" rx="7.5" ry="2.5" fill="#e65a52"/>
+        ${isLit ? `<ellipse cx="0" cy="${-h}" rx="3.6" ry="1.1" fill="#ffd9a0" opacity=".85"/><path d="M-7.5,${-h} v9 q0,3 2,0 v-8Z M3.5,${-h + 1} v14 q0,3 2.2,0 v-14Z" fill="#f08478" opacity=".9"/>` : ""}
         <path d="M0,${-h} L0.5,${-h - 5}" stroke="#1d1410" stroke-width="1.2"/></g>`;
       if (isLit) {
         const top = y - (h + 5) * s;
@@ -454,13 +480,12 @@
       }
     });
     return `
-      <ellipse cx="180" cy="500" rx="132" ry="40" fill="#000" opacity=".22"/>
-      <ellipse cx="180" cy="497" rx="118" ry="30" fill="none" stroke="#1b3727" stroke-width="24"/>
-      <ellipse cx="180" cy="497" rx="118" ry="30" fill="none" stroke="#2d5c3c" stroke-width="16" stroke-dasharray="7 3"/>
-      <ellipse cx="180" cy="497" rx="118" ry="30" fill="none" stroke="#4a8a58" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
-      <g fill="#b2252c">${berries}</g>
+      <ellipse cx="180" cy="506" rx="140" ry="42" fill="#000" opacity=".3"/>
+      <ellipse cx="180" cy="497" rx="118" ry="30" fill="none" stroke="#12281b" stroke-width="26"/>
+      <g fill="none">${sprigs}</g>
+      ${deco}
       ${candles}
-      <g transform="translate(180,527)"><path d="M0,0 C-20,-14 -28,4 -12,6 C-6,6 -2,2 0,0 C2,2 6,6 12,6 C28,4 20,-14 0,0Z" fill="#b2252c"/><path d="M0,0 L-9,14 M0,0 L9,14" stroke="#8f1d24" stroke-width="4" stroke-linecap="round"/><circle r="3.4" fill="#d6454a"/></g>
+      <g transform="translate(180,528) scale(1.25)"><path d="M0,0 L-11,17 L-5,15 L0,20 M0,0 L11,17 L5,15 L0,20" fill="#8f1d24" stroke="#8f1d24" stroke-width="1.5" stroke-linejoin="round"/><path d="M0,0 C-20,-16 -30,5 -12,7 C-6,7 -2,3 0,0 C2,3 6,7 12,7 C30,5 20,-16 0,0Z" fill="#c0282f"/><path d="M-14,-3 C-12,-7 -8,-6 -5,-3 M14,-3 C12,-7 8,-6 5,-3" stroke="#ff8f84" stroke-width="1.2" fill="none" opacity=".7"/><circle r="3.8" fill="#d6454a"/><circle cx="-1" cy="-1" r="1.2" fill="#ff9a8c"/></g>
       <ellipse cx="180" cy="470" rx="190" ry="120" fill="url(#roomG)" opacity="${0.18 + lit * 0.12}"/>
       ${glows}${flames}`;
   }
@@ -474,6 +499,41 @@
       fern(0, 0, a, len, 2, out);
       return `<g transform="translate(${x},${y})${mode === "static" ? " scale(.7)" : ""}"><path data-n="frost${i}" d="${out.join("")}" fill="none" stroke="var(--accent-light)" stroke-width="1" stroke-linecap="round" opacity="${mode === "static" ? 0.5 : 0}"/></g>`;
     }).join("") + `<rect data-n="frostband" x="0" y="240" width="280" height="90" fill="url(#frostG)" opacity="${mode === "static" ? 0.7 : 0}"/>`;
+  }
+
+  // Wooden table seen from above at an angle, a linen runner, cookies and a steaming mug.
+  function tableDecor() {
+    const rand = rng(9);
+    let planks = "", grain = "";
+    for (let i = -4; i <= 8; i++) {
+      planks += `M${180 + i * 44},396 L${180 + i * 74},640 `;
+    }
+    for (let i = 0; i < 46; i++) {
+      const x = rand() * 360, y = 402 + rand() * 236, w = 20 + rand() * 60;
+      grain += `M${f1(x)},${f1(y)} q${f1(w / 2)},${f1((rand() - 0.5) * 3)} ${f1(w)},${f1((rand() - 0.5) * 2)} `;
+    }
+    return `
+    <path d="${planks}" stroke="#000" stroke-opacity=".3" stroke-width="1.2" fill="none"/>
+    <path d="${grain}" stroke="#d9a878" stroke-opacity=".12" stroke-width="1" fill="none"/>
+    <path d="M30,430 L330,430 L356,610 L4,610Z" fill="#e8dcc2" opacity=".17"/>
+    <path d="M30,430 L330,430 L356,610 L4,610Z" fill="none" stroke="#e8dcc2" stroke-opacity=".3" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <g transform="translate(58,596)">
+      <ellipse cx="0" cy="3" rx="34" ry="9" fill="#000" opacity=".3"/><ellipse cx="0" cy="0" rx="33" ry="9" fill="#d9d2c4"/><ellipse cx="0" cy="-1" rx="26" ry="6.4" fill="#efe9dd"/>
+      <g fill="#b9763a"><circle cx="-12" cy="-3" r="6.5"/><circle cx="4" cy="-4" r="6.5"/><circle cx="16" cy="-1.5" r="5.5"/><circle cx="-2" cy="1" r="5.5"/></g>
+      <g fill="#e1a05c"><circle cx="-13" cy="-4.5" r="3.2"/><circle cx="3" cy="-5.5" r="3.2"/><circle cx="15" cy="-3" r="2.6"/></g>
+    </g>
+    <g transform="translate(304,598)">
+      <ellipse cx="0" cy="5" rx="20" ry="6" fill="#000" opacity=".3"/>
+      <path d="M-13,-26 H13 V-2 Q13,4 0,4 Q-13,4 -13,-2Z" fill="#cfd8dc"/>
+      <path d="M13,-21 q11,0 11,9 q0,8 -11,8" fill="none" stroke="#cfd8dc" stroke-width="3.4"/>
+      <ellipse cx="0" cy="-26" rx="13" ry="3.6" fill="#5a3320"/><ellipse cx="0" cy="-26.4" rx="10" ry="2.4" fill="#7c4a2e"/>
+      <path d="M-13,-12 H13" stroke="#b02a30" stroke-width="3"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.2">
+        <path class="steam" style="--d:0s" d="M-4,-30 q-5,-8 0,-15 q5,-7 0,-14"/>
+        <path class="steam" style="--d:-1.4s" d="M3,-30 q5,-8 0,-15 q-5,-7 0,-14"/>
+        <path class="steam" style="--d:-2.6s" d="M0,-30 q-4,-7 1,-13 q4,-6 -1,-12"/>
+      </g>
+    </g>`;
   }
 
   function buildSvg(theme, lit) {
@@ -495,6 +555,7 @@
       <linearGradient id="spillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb45a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb45a" stop-opacity="0"/></linearGradient>
       <linearGradient id="frostG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--accent-light)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--accent-light)" stop-opacity="0"/></linearGradient>
       <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity="0"/><stop offset="1" stop-color="#fff7e0"/></linearGradient>
+      <linearGradient id="cometG" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff7e0" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
       <path id="sp" d="${SP}"/>
       <clipPath id="win"><rect x="40" y="50" width="280" height="330"/></clipPath>
     </defs>
@@ -509,12 +570,13 @@
     <rect x="177" y="50" width="6" height="330" fill="#3d2c20"/><rect x="40" y="211" width="280" height="6" fill="#3d2c20"/>
     <rect x="14" y="380" width="332" height="17" rx="3" fill="#6a4c34"/><rect x="14" y="380" width="332" height="3" rx="1.5" fill="#8c6a4a"/>
     <rect x="0" y="396" width="360" height="244" fill="url(#woodG)"/>
-    <g stroke="#000" stroke-opacity=".18" stroke-width="1"><path d="M0,430 H360 M0,478 H360 M0,540 H360 M0,610 H360"/></g>
+    ${tableDecor()}
     <g><rect x="-6" y="20" width="372" height="6" rx="3" fill="#b28b4c"/>
+      <g class="sway" style="--d:0s">
       <path d="M-4,26 L52,26 Q66,130 44,240 Q34,310 58,394 L-4,394Z" fill="url(#curtG)"/>
       <g transform="translate(360,0) scale(-1,1)"><path d="M-4,26 L52,26 Q66,130 44,240 Q34,310 58,394 L-4,394Z" fill="url(#curtG)"/></g>
       <path d="M8,26 Q22,200 6,394 M26,26 Q40,200 24,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/>
-      <path d="M352,26 Q338,200 354,394 M334,26 Q320,200 336,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/></g>
+      <path d="M352,26 Q338,200 354,394 M334,26 Q320,200 336,394" stroke="#000" stroke-opacity=".16" stroke-width="3" fill="none"/></g></g>
     ${wreath(lit)}`;
   }
 
@@ -606,7 +668,9 @@
       T("frostband", [[0, { opacity: 0 }], [3, { opacity: 0 }], [12, { opacity: 0.8 }]]);
     }
 
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const forceMotion = new URLSearchParams(location.search).get("motion") === "1";
+    root.classList.toggle("force-motion", forceMotion);
+    const reduced = !forceMotion && matchMedia("(prefers-reduced-motion: reduce)").matches;
     anims[0].onfinish = () => showEnd(false);
     const testT = new URLSearchParams(location.search).get("t");
 

@@ -95,7 +95,7 @@ pravidlo „dny 1–6, 7–12, 13–18, 19–24“ nezdvojuje.
 - **Jen staging.** `python tools/build.py --web <web> --out _site --with-demo` ji zkopíruje do `calendar/2026/okno-demo/`
   (stejně jako `puzzle-demo/`); bez `--with-demo` (release) se do webu nedostane.
 - **Výběr týdne:** podle dnešního data v Praze (před 1. 12. týden 1, po 24. 12. týden 4). Pro zkoušení vždy fungují
-  `?week=1..4` a `?day=N`; `?t=8` zmrazí příběh v osmé sekundě (a `?t=17` ukáže závěr).
+  `?week=1..4` a `?day=N`; `?t=8` zmrazí příběh v osmé sekundě (a `?t=17` ukáže závěr); `?motion=1` přehraje animaci i při systémovém „omezit pohyb“.
 - **Odkaz na kalendář:** konstanta `CALENDAR_URL` na začátku `okno.js` a `href` tlačítka `#cta` v `index.html`
   (na stagingu `../`). Při přesunu na ostrý web je změň na `/calendar/`.
 - Přístupnost: popis scény pro čtečky, oznámení konce přes `aria-live`, ovládání klávesnicí, žádný zvuk;
