@@ -13,9 +13,13 @@
 (() => {
   "use strict";
 
-  // Where "Otevřít kalendář" leads. On staging the page is calendar/2026/okno-demo/, so the
-  // calendar is the parent folder. Final placement (e.g. calendar/okno/): change to "/calendar/".
-  const CALENDAR_URL = "../";
+  // Where "Otevřít kalendář" leads. On grafit.games it is /calendar/ (from 1 Dec 2026 it redirects to the
+  // current year, before that it shows the "starts 1 December" page). Anywhere else (staging, localhost)
+  // the page is calendar/2026/okno/, so the calendar is the parent folder "../" (the href in index.html).
+  // This is the only place to change when the address moves.
+  const LIVE_HOSTS = ["grafit.games", "www.grafit.games"];
+  const LIVE_CALENDAR_URL = "/calendar/";
+  const CALENDAR_URL = LIVE_HOSTS.includes(location.hostname) ? LIVE_CALENDAR_URL : "../";
   const D = 17; // length of every story in seconds; the end card appears then
   const NS = "http://www.w3.org/2000/svg";
 
@@ -34,7 +38,7 @@
     if (Number.isInteger(week) && week >= 1 && week <= 4) {
       return CALENDAR_THEMES[week - 1];
     }
-    // ?day=N and ?theme=... work always here (this page is a demo), like the calendar's overrides.
+    // ?day=N and ?theme=... work always here (this page is a promo), like the calendar's overrides.
     return readThemeOverride(true) || themeForDay(pragueDay());
   }
 
