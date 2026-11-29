@@ -10,11 +10,13 @@
   <link rel="stylesheet" href="okno.css">
 </head>
 <body>
-  <main class="stage" id="stage">
-    <svg id="scene" viewBox="0 0 360 640" aria-hidden="true" focusable="false"></svg>
-    <div class="grain" id="grain" aria-hidden="true"></div>
-    <p class="sr-only" id="desc"></p>
-    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+  <div class="frame">
+    <main class="stage" id="stage">
+      <svg id="scene" viewBox="0 0 360 640" aria-hidden="true" focusable="false"></svg>
+      <div class="grain" id="grain" aria-hidden="true"></div>
+      <p class="sr-only" id="desc"></p>
+      <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+    </main>
     <div class="controls">
       <button type="button" class="skip" id="skip">Přeskočit</button>
       <div class="end" id="end" inert>
@@ -22,7 +24,7 @@
         <button type="button" class="replay" id="replay">Přehrát znovu</button>
       </div>
     </div>
-  </main>
+  </div>
   <script src="../themes.js"></script>
   <script src="okno.js"></script>
 </body>

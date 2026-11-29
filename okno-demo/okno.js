@@ -556,7 +556,7 @@
     <path d="M75,444 L285,444 L340,596 L20,596Z" fill="none" stroke="#b02a30" stroke-opacity=".35" stroke-width="1"/>
     <path d="${Array.from({ length: 36 }, (_, i) => `M${f1(2 + i * 9.9)},612 v6`).join("")}" stroke="#ece1c8" stroke-opacity=".5" stroke-width="1.4"/>
     <g transform="translate(178,598)" opacity=".9"><path d="M-30,0 q15,-8 30,0 q15,8 30,0" fill="none" stroke="#2f6a40" stroke-width="3" stroke-linecap="round"/><g fill="#c0282f"><circle cx="-12" cy="-2" r="2.6"/><circle cx="-8" cy="1" r="2.4"/><circle cx="14" cy="1" r="2.6"/></g></g>
-    ${plate(180, 545)}
+    ${plate(180, 556)}
     ${mug(52, 574, "#b02a30", false)}
     ${mug(308, 574, "#2f6a40", true)}`;
   }
@@ -575,15 +575,19 @@
   // A big plate of cookies, origin at the middle of the plate.
   function plate(x, y) {
     const spots = [];
-    for (let i = 0; i < 10; i++) {
-      const t = (i / 10) * Math.PI * 2;
-      spots.push([Math.cos(t) * 46, Math.sin(t) * 8.5, i]);
+    for (let i = 0; i < 13; i++) {
+      const t = (i / 13) * Math.PI * 2;
+      spots.push([Math.cos(t) * 48, Math.sin(t) * 9, i]);
     }
-    for (let i = 0; i < 5; i++) {
-      const t = (i / 5) * Math.PI * 2 + 0.5;
-      spots.push([Math.cos(t) * 24, Math.sin(t) * 4.5 - 4, i + 3]);
+    for (let i = 0; i < 8; i++) {
+      const t = (i / 8) * Math.PI * 2 + 0.4;
+      spots.push([Math.cos(t) * 30, Math.sin(t) * 6 - 3, i + 3]);
     }
-    spots.push([0, -9, 1], [-16, -10, 4], [16, -10, 5]);
+    for (let i = 0; i < 4; i++) {
+      const t = (i / 4) * Math.PI * 2 + 0.9;
+      spots.push([Math.cos(t) * 13, Math.sin(t) * 3.2 - 8, i + 1]);
+    }
+    spots.push([0, -12, 5]);
     spots.sort((a, b) => a[1] - b[1]);
     const items = spots.map(([cx, cy, k]) => `<g transform="translate(${f1(cx)},${f1(cy)})">${COOKIES[k % COOKIES.length]}</g>`).join("");
     return `<g transform="translate(${x},${y})">
