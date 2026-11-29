@@ -11,6 +11,9 @@ const FINAL_MESSAGE_URL = "messages/finale.json";
 // DO NOT rename these after launch: players would lose their progress. (tools/check.py requires a year.)
 const STORAGE_KEY = "calendarUnlocked-2026";
 const FINAL_MESSAGE_STORAGE_KEY = "calendarFinalMessage-2026";
+// After all 24 days are unlocked their images open as a jigsaw (puzzle.js). With the gate on, the
+// final-code field appears only once the puzzle is solved; turn it off to show both at once.
+const PUZZLE_GATES_FINALE = true;
 const TIME_API_ENDPOINT = "https://worldtimeapi.org/api/timezone/Europe/Prague";
 
 // Cached DOM lookups
@@ -33,6 +36,8 @@ const footerRobot = document.getElementById("footerRobot");
 const footerText = document.getElementById("footerText");
 const lightsElement = document.querySelector(".lights");
 const finalePanel = document.getElementById("finalePanel");
+const puzzlePanel = document.getElementById("puzzlePanel");
+const puzzleMount = document.getElementById("puzzleMount");
 const finaleInput = document.getElementById("finaleInput");
 const finaleSubmit = document.getElementById("finaleSubmit");
 const finaleHint = document.getElementById("finaleHint");
@@ -52,6 +57,8 @@ let footerRobotState = null;
 let footerRobotControls = { left: false, right: false, jump: false };
 let footerAnimationFrame = null;
 let calendarComplete = false;
+let puzzleInstance = null;
+let puzzleSolved = false;
 let finalMessagePayloadPromise = null;
 let storedFinalMessage = loadStoredFinalMessage();
 let attemptedFinalAutoReveal = false;
@@ -909,6 +916,44 @@ function hasAllStoredPasswords() {
   }
 }
 
+// Opens the jigsaw from the unlocked day images (day N is piece N) once every day is unlocked.
+function syncPuzzle(complete) {
+  if (!puzzlePanel || !puzzleMount || typeof mountPuzzle !== "function") {
+    puzzleSolved = true; // no puzzle on this page: never hold the finale back
+    return;
+  }
+  if (!complete) {
+    if (puzzleInstance) {
+      puzzleInstance.destroy();
+      puzzleInstance = null;
+      puzzleMount.textContent = "";
+    }
+    puzzleSolved = false;
+    puzzlePanel.hidden = true;
+    return;
+  }
+  puzzlePanel.hidden = false;
+  if (puzzleInstance) {
+    return;
+  }
+  const pieces = ORDER.slice().sort((a, b) => a - b).map((day) => ({ day, src: doorPreviewCache.get(day.toString()) }));
+  puzzleInstance = mountPuzzle(puzzleMount, {
+    pieces,
+    boards: 4,
+    cols: 3,
+    rows: 2,
+    year: 2026,
+    onSolved: ({ restored }) => {
+      puzzleSolved = true;
+      toggleFinalePanel(calendarComplete);
+      if (!restored && finalePanel) {
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        finalePanel.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+      }
+    },
+  });
+}
+
 function updateCompletionState() {
   if (!grid) {
     toggleFinalePanel(false);
@@ -919,7 +964,8 @@ function updateCompletionState() {
   const complete = previewsComplete && passwordsComplete;
   grid.classList.toggle("grid--complete", complete);
   calendarComplete = complete;
-  toggleFinalePanel(complete);
+  syncPuzzle(complete);
+  toggleFinalePanel(complete && (!PUZZLE_GATES_FINALE || puzzleSolved));
 }
 
 async function bootstrapUnlockedPreviews() {

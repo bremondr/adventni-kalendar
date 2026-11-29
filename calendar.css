@@ -163,6 +163,35 @@ h1 {
   gap: var(--grid-gap);
 }
 
+.puzzle-panel {
+  /* puzzle.js reads these; they follow the palette of the current week */
+  --pz-surface: var(--panel);
+  --pz-line: rgba(var(--accent-rgb), 0.45);
+  --pz-accent: var(--accent);
+  --pz-text: var(--text);
+  --pz-muted: var(--muted);
+  width: min(calc(100vw - 32px), 1100px);
+  margin: 16px auto;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--panel-rgb), 0.85);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.puzzle-panel[hidden] {
+  display: none;
+}
+
+.puzzle-panel__lead {
+  margin: 0;
+  text-align: center;
+}
+
 .finale-panel {
   width: min(calc(100vw - 32px), 860px);
   margin: 16px auto clamp(24px, 4vh, 48px);
@@ -218,12 +247,6 @@ h1 {
 .finale-panel--unlocked {
   border-color: rgba(var(--accent-rgb), 0.6);
   box-shadow: 0 0 35px rgba(var(--accent-rgb), 0.25);
-}
-
-.grid.grid--complete {
-  gap: 0;
-  width: min(calc(100vw - 16px), clamp(480px, (100vh - 140px) * 1.5, 1600px));
-  margin: clamp(8px, 1vh, 18px) auto;
 }
 
 .door {
@@ -284,20 +307,8 @@ h1 {
   transform: none;
 }
 
-.grid.grid--complete .door {
-  border-radius: 0;
-  border: 0;
-  background: none;
-  transform: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.grid.grid--complete .door:hover {
-  transform: none;
-  box-shadow: none;
-}
-
+/* Once every day is unlocked the previews show at full strength and the numbers fade out; the grid
+   keeps the layout of the locked state (gaps, rounded doors) because the images are puzzle pieces. */
 .grid.grid--complete .door__preview {
   opacity: 1;
 }

@@ -10,17 +10,25 @@
 //   puzzle.refresh();  // re-read the colours (after a theme change)
 //   puzzle.destroy();
 //
+// Pieces go wherever the player drops them: any cell of any board, no snapping and no feedback per
+// piece. A piece dropped on a taken cell swaps with it; a piece dropped outside the boards goes back to
+// the tray. Placed pieces can be picked up again. Each picture is judged as a whole and separately: a
+// board counts as done when its own six pieces sit in their right cells, and the puzzle is solved when
+// all boards are done.
+//
 // Colours come from CSS custom properties on the container (see puzzle.css).
 // Progress is kept in localStorage under "puzzle-<year>".
-// Mouse, touch and pen use pointer events. Keyboard: focus the canvas, arrows choose a piece,
-// Enter picks it up, arrows choose a cell, Enter puts it down, Escape cancels.
+// Mouse, touch and pen use pointer events. Keyboard: focus the canvas, arrows choose a piece, Enter
+// picks it up, arrows choose a cell, Enter puts it down, Escape cancels; B walks over the placed
+// pieces (Enter picks one up), T returns to the loose ones.
 (function (global) {
   "use strict";
 
   const GAP = 14;        // px between boards and around the tray
   const LABEL_H = 20;    // px for the "Obrázek N" label above a board
   const MAX_CELL = 120;  // px, largest piece on screen
-  const SNAP = 0.6;      // a drop within this many cells of the right place snaps
+  const PAD = 4;         // px of room around everything, so the outlines drawn just outside a board are not clipped
+  const NEAR = 0.6;      // a drop this many cells from the middle of a cell, outside every cell, still counts
 
   function mountPuzzle(container, options) {
     const opts = Object.assign({ boards: 4, cols: 3, rows: 2, year: new Date().getFullYear() }, options);
@@ -38,8 +46,9 @@
     const help = document.createElement("p");
     help.id = "puzzle-help-" + opts.year;
     help.className = "puzzle-help";
-    help.textContent = "Dílky přetahujte myší nebo prstem. Z klávesnice: šipky vyberou dílek, Enter ho zvedne, " +
-      "šipkami (PageUp/PageDown přeskočí desku) vyberete políčko, Enter dílek položí, Escape zruší výběr.";
+    help.textContent = "Dílky přetahujte myší nebo prstem na libovolné políčko, položený dílek jde zase přesunout. " +
+      "Z klávesnice: šipky vyberou dílek, Enter ho zvedne, šipkami (PageUp/PageDown přeskočí desku) vyberete " +
+      "políčko, Enter dílek položí, Escape zruší výběr. Klávesa B prochází položené dílky, T se vrací k ostatním.";
     const status = document.createElement("div");
     status.className = "puzzle-status";
     status.setAttribute("aria-live", "polite");
@@ -48,35 +57,49 @@
     const ctx = canvas.getContext("2d");
 
     // ---- model --------------------------------------------------------------------------
-    const items = new Map(); // day -> {day, img, board, col, row, placed, x, y, tx, ty}
-    let trayOrder = [];      // days still loose, in tray order
+    // items: day -> {day, img, board, idx (its home), cell (-1 in the tray, -2 while held), x, y, tx, ty}
+    const items = new Map();
+    const slots = new Array(total).fill(0); // cell number (board * perBoard + idx) -> day or 0
+    let trayOrder = [];      // days of the pieces that are not on a board, in tray order
     let solved = false;
     let layout = null;
-    let drag = null;         // {item, dx, dy, pointerId}
-    let kb = { mode: "tray", trayIdx: 0, cell: 0, holding: null };
+    let drag = null;         // {item, from (cell or -1), trayIdx, dx, dy, pointerId}
+    let kb = { mode: "tray", trayIdx: 0, cell: 0, holding: null, from: -1, trayIdx0: 0 };
     let colors = {};
     let raf = 0;
     let alive = true;
+    let doneBoards = new Set();
 
     const cellOf = (day) => ({ board: Math.floor((day - 1) / perBoard), idx: (day - 1) % perBoard });
 
     function say(text) { status.textContent = text; }
 
+    // A board is done when its own pieces sit in their own cells, in order.
+    function boardDone(b) {
+      for (let i = 0; i < perBoard; i++) if (slots[b * perBoard + i] !== b * perBoard + i + 1) return false;
+      return true;
+    }
+    function computeDone() {
+      const s = new Set();
+      for (let b = 0; b < opts.boards; b++) if (boardDone(b)) s.add(b);
+      return s;
+    }
+
     // ---- storage ------------------------------------------------------------------------
     function load() {
       try {
         const data = JSON.parse(localStorage.getItem(storageKey) || "null");
-        if (!data || data.v !== 1) return null;
+        if (!data || data.v !== 2 || !Array.isArray(data.slots) || !Array.isArray(data.tray)) return null;
+        if (data.slots.length !== total) return null;
         const all = new Set(items.keys());
-        const ids = [].concat(data.tray, data.placed);
+        const ids = data.slots.filter((d) => d).concat(data.tray);
         if (ids.length !== total || !ids.every((d) => all.delete(d))) return null;
         return data;
       } catch (e) { return null; }
     }
     function save() {
       try {
-        const placed = [...items.values()].filter((i) => i.placed).map((i) => i.day);
-        localStorage.setItem(storageKey, JSON.stringify({ v: 1, tray: trayOrder, placed, solved }));
+        localStorage.setItem(storageKey, JSON.stringify({ v: 2, slots, tray: trayOrder, solved }));
       } catch (e) { /* private mode, quota: the puzzle still works, just not saved */ }
     }
     function forget() { try { localStorage.removeItem(storageKey); } catch (e) { /* ignore */ } }
@@ -93,12 +116,13 @@
     // ---- layout (CSS pixels) -------------------------------------------------------------
     function computeLayout() {
       const width = Math.max(240, Math.floor(container.clientWidth));
-      const perRow = width >= 880 ? opts.boards : Math.min(2, opts.boards);
-      const cell = Math.max(24, Math.min(MAX_CELL, Math.floor((width - GAP * (perRow - 1)) / (perRow * opts.cols))));
+      const inner = width - 2 * PAD;
+      const perRow = inner >= 880 ? opts.boards : Math.min(2, opts.boards);
+      const cell = Math.max(24, Math.min(MAX_CELL, Math.floor((inner - GAP * (perRow - 1)) / (perRow * opts.cols))));
       const boardW = cell * opts.cols, boardH = cell * opts.rows;
       const rowsOfBoards = Math.ceil(opts.boards / perRow);
       const used = perRow * boardW + (perRow - 1) * GAP;
-      const left = Math.floor((width - used) / 2);
+      const left = PAD + Math.floor((inner - used) / 2);
       const boards = [];
       for (let b = 0; b < opts.boards; b++) {
         const r = Math.floor(b / perRow), c = b % perRow;
@@ -106,19 +130,19 @@
       }
       let y = rowsOfBoards * (LABEL_H + boardH + GAP);
       const slot = cell + 6;
-      const trayCols = Math.max(1, Math.floor((width + 6) / slot));
-      const trayLeft = Math.floor((width - (trayCols * slot - 6)) / 2);
+      const trayCols = Math.max(1, Math.floor((inner + 6) / slot));
+      const trayLeft = PAD + Math.floor((inner - (trayCols * slot - 6)) / 2);
       const trayRows = Math.ceil(total / trayCols);
       const tray = { x: trayLeft, y: y + 8, cols: trayCols, slot, h: trayRows * slot };
       layout = { width, cell, boards, tray, solved: false };
       layout.height = y + 8 + tray.h + 4;
       if (solved) {
         // All four pictures big, in a column grid, no tray.
-        const per = width >= 880 ? 2 : 1;
-        const bw = Math.min(width, Math.floor((width - GAP * (per - 1)) / per));
+        const per = inner >= 880 ? 2 : 1;
+        const bw = Math.min(inner, Math.floor((inner - GAP * (per - 1)) / per));
         const bh = Math.round(bw * (opts.rows / opts.cols));
         layout.boards = boards.map((_, b) => ({
-          x: Math.floor((width - (per * bw + (per - 1) * GAP)) / 2) + (b % per) * (bw + GAP),
+          x: PAD + Math.floor((inner - (per * bw + (per - 1) * GAP)) / 2) + (b % per) * (bw + GAP),
           y: Math.floor(b / per) * (bh + GAP + LABEL_H) + LABEL_H, w: bw, h: bh,
         }));
         layout.cell = bw / opts.cols;
@@ -137,6 +161,7 @@
       const cw = bd.w / opts.cols, ch = bd.h / opts.rows;
       return { x: bd.x + (idx % opts.cols) * cw, y: bd.y + Math.floor(idx / opts.cols) * ch, w: cw, h: ch };
     }
+    const rectOfCell = (c) => cellRect(Math.floor(c / perBoard), c % perBoard);
 
     function applyTargets(snap) {
       trayOrder.forEach((day, i) => {
@@ -144,11 +169,10 @@
         it.tx = p.x; it.ty = p.y;
       });
       items.forEach((it) => {
-        if (it.placed) {
-          const r = cellRect(it.board, it.idx);
-          it.tx = r.x; it.ty = r.y;
-        }
-        if (snap || motion.matches || it.x === undefined) { it.x = it.tx; it.y = it.ty; }
+        if (it.cell >= 0) {
+          const r = rectOfCell(it.cell);
+          it.tx = r.x; it.ty = r.y; it.x = r.x; it.y = r.y; // pieces on a board never animate
+        } else if (snap || motion.matches || it.x === undefined) { it.x = it.tx; it.y = it.ty; }
       });
     }
 
@@ -216,26 +240,23 @@
       ctx.lineTo(x2, y2);
     }
 
-    // Seams between placed neighbours, drawn as jigsaw outlines on top of the finished area.
+    // Seams between occupied neighbouring cells, drawn as jigsaw outlines on top of the pieces.
     function drawSeams(b) {
       const bd = layout.boards[b];
       const cw = bd.w / opts.cols, ch = bd.h / opts.rows;
-      const placedAt = (c, r) => {
-        const it = items.get(b * perBoard + r * opts.cols + c + 1);
-        return it && it.placed;
-      };
+      const taken = (c, r) => slots[b * perBoard + r * opts.cols + c] > 0;
       ctx.save();
       ctx.strokeStyle = "rgba(0,0,0,.35)";
       ctx.lineWidth = Math.max(1, cw / 60);
       ctx.beginPath();
       for (let r = 0; r < opts.rows; r++) {
         for (let c = 0; c < opts.cols; c++) {
-          if (c + 1 < opts.cols && placedAt(c, r) && placedAt(c + 1, r)) {
+          if (c + 1 < opts.cols && taken(c, r) && taken(c + 1, r)) {
             const x = bd.x + (c + 1) * cw, y = bd.y + r * ch;
             ctx.moveTo(x, y);
             knobEdge(x, y, x, y + ch, (b + r + c) % 2 ? 1 : -1);
           }
-          if (r + 1 < opts.rows && placedAt(c, r) && placedAt(c, r + 1)) {
+          if (r + 1 < opts.rows && taken(c, r) && taken(c, r + 1)) {
             const x = bd.x + c * cw, y = bd.y + (r + 1) * ch;
             ctx.moveTo(x, y);
             knobEdge(x, y, x + cw, y, (b + r + c) % 2 ? -1 : 1);
@@ -257,8 +278,9 @@
 
       for (let b = 0; b < opts.boards; b++) {
         const bd = layout.boards[b];
-        ctx.fillStyle = colors.muted;
-        ctx.fillText("Obrázek " + (b + 1), bd.x, bd.y - 6);
+        const done = doneBoards.has(b);
+        ctx.fillStyle = done && !layout.solved ? colors.accent : colors.muted;
+        ctx.fillText("Obrázek " + (b + 1) + (done && !layout.solved ? " – složený" : ""), bd.x, bd.y - 6);
         if (!layout.solved) {
           ctx.fillStyle = colors.surface;
           roundRect(bd.x, bd.y, bd.w, bd.h, 6);
@@ -271,15 +293,15 @@
             ctx.setLineDash([]);
           }
         }
-        // Placed pieces are plain, seamless rectangles; seams are added on top.
+        // Pieces on a board are plain, seamless rectangles; seams are added on top.
         for (let i = 0; i < perBoard; i++) {
-          const it = items.get(b * perBoard + i + 1);
-          if (!it.placed) continue;
+          const day = slots[b * perBoard + i];
+          if (!day) continue;
           const r = cellRect(b, i);
-          ctx.drawImage(it.img, r.x, r.y, r.w + 0.5, r.h + 0.5);
+          ctx.drawImage(items.get(day).img, r.x, r.y, r.w + 0.5, r.h + 0.5);
         }
         if (!layout.solved) drawSeams(b);
-        else {
+        if (layout.solved || done) {
           ctx.strokeStyle = colors.accent; ctx.lineWidth = 2;
           roundRect(bd.x - 1, bd.y - 1, bd.w + 2, bd.h + 2, 4); ctx.stroke(); ctx.lineWidth = 1;
         }
@@ -297,6 +319,7 @@
         for (const day of trayOrder) {
           const it = items.get(day);
           if (drag && drag.item === it) continue;
+          if (kb.holding === day) continue;
           drawPiece(it, it.x, it.y, cell, false);
         }
         if (drag) drawPiece(drag.item, drag.item.x, drag.item.y, cell, true);
@@ -313,9 +336,9 @@
         const p = trayPos(Math.min(kb.trayIdx, trayOrder.length - 1));
         ctx.strokeRect(p.x - 2, p.y - 2, layout.cell + 4, layout.cell + 4);
       } else if (kb.mode === "board") {
-        const r = cellRect(Math.floor(kb.cell / perBoard), kb.cell % perBoard);
+        const r = rectOfCell(kb.cell);
         ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
-        const it = items.get(kb.holding);
+        const it = kb.holding ? items.get(kb.holding) : null;
         if (it) { ctx.globalAlpha = 0.85; drawPiece(it, r.x + r.w * 0.1, r.y + r.h * 0.1, r.w * 0.8, true); }
       }
       ctx.restore();
@@ -341,11 +364,32 @@
     }
 
     // ---- game logic ----------------------------------------------------------------------
-    function place(it) {
-      it.placed = true;
-      trayOrder = trayOrder.filter((d) => d !== it.day);
-      const placedCount = total - trayOrder.length;
-      if (placedCount === total) {
+    // Put piece `it` on cell `t` (or, with t === null, back among the loose pieces). `from` is where it
+    // came from: a cell number, or -1 for the tray (then `trayIdx` is its place there). A piece already
+    // on `t` swaps into the spot the dropped piece came from.
+    function settle(it, t, from, trayIdx) {
+      if (t === null) {
+        if (from >= 0) { trayOrder.push(it.day); it.cell = -1; }
+        // from the tray: it simply stays where it was
+      } else {
+        const occ = slots[t];
+        slots[t] = it.day;
+        it.cell = t;
+        if (from < 0) {
+          if (occ) { trayOrder[trayIdx] = occ; items.get(occ).cell = -1; } else trayOrder.splice(trayIdx, 1);
+        } else if (occ) {
+          slots[from] = occ; // the held piece's own cell was emptied on pick-up, so this is a real swap
+          items.get(occ).cell = from;
+        }
+      }
+      afterChange();
+    }
+
+    function afterChange() {
+      const now = computeDone();
+      const fresh = [...now].filter((b) => !doneBoards.has(b));
+      doneBoards = now;
+      if (now.size === opts.boards) {
         solved = true;
         computeLayout();
         resizeCanvasOnly();
@@ -356,6 +400,8 @@
         finish(false);
         return;
       }
+      if (fresh.length) say("Obrázek " + (fresh[0] + 1) + " je složený.");
+      else if (trayOrder.length === 0 && slots.every((d) => d)) say("Všechna políčka jsou obsazená, ale ještě to není ono. Zkuste dílky přesunout.");
       save();
       applyTargets(false);
       redraw();
@@ -374,12 +420,16 @@
       canvas.height = Math.round(layout.height * dpr);
     }
 
-    // Returns true when the piece was snapped, false when it goes back to the tray.
-    function tryDrop(it, cx, cy) {
-      const r = cellRect(it.board, it.idx);
-      const mx = r.x + r.w / 2, my = r.y + r.h / 2;
-      if (Math.hypot(cx - mx, cy - my) <= r.w * SNAP) { place(it); say("Dílek " + it.day + " sedí."); return true; }
-      return false;
+    // The cell a dropped piece lands on: the one under its middle, else the nearest one within NEAR cells.
+    function cellAt(cx, cy) {
+      let best = null, bestD = Infinity;
+      for (let c = 0; c < total; c++) {
+        const r = rectOfCell(c);
+        if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) return c;
+        const d = Math.hypot(cx - (r.x + r.w / 2), cy - (r.y + r.h / 2));
+        if (d < bestD) { bestD = d; best = c; }
+      }
+      return best !== null && bestD <= rectOfCell(best).w * NEAR ? best : null;
     }
 
     // ---- pointer input -------------------------------------------------------------------
@@ -394,13 +444,29 @@
       }
       return null;
     }
+    function hitCell(p) {
+      for (let c = 0; c < total; c++) {
+        if (!slots[c]) continue;
+        const r = rectOfCell(c);
+        if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return c;
+      }
+      return -1;
+    }
     function onDown(e) {
       if (solved || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
-      const p = pos(e), it = hitTray(p);
-      if (!it) return;
+      const p = pos(e);
+      let it = hitTray(p), from = -1;
+      if (!it) {
+        const c = hitCell(p);
+        if (c < 0) return;
+        it = items.get(slots[c]);
+        from = c;
+      }
       e.preventDefault();
       canvas.focus({ preventScroll: true });
-      drag = { item: it, dx: p.x - it.x, dy: p.y - it.y, pointerId: e.pointerId };
+      const trayIdx = from < 0 ? trayOrder.indexOf(it.day) : -1;
+      if (from >= 0) { slots[from] = 0; it.cell = -2; }
+      drag = { item: it, from, trayIdx, dx: p.x - it.x, dy: p.y - it.y, pointerId: e.pointerId };
       kb.holding = null; kb.mode = "tray";
       canvas.setPointerCapture(e.pointerId);
       draw();
@@ -413,22 +479,29 @@
     }
     function onUp(e) {
       if (!drag || e.pointerId !== drag.pointerId) return;
-      const it = drag.item;
+      const { item: it, from, trayIdx } = drag;
       drag = null;
-      const cx = it.x + layout.cell / 2, cy = it.y + layout.cell / 2;
-      if (e.type === "pointercancel" || !tryDrop(it, cx, cy)) {
-        // Back to its slot in the tray.
-        applyTargets(false);
-        redraw();
-      }
+      const cancelled = e.type === "pointercancel";
+      const t = cancelled ? null : cellAt(it.x + layout.cell / 2, it.y + layout.cell / 2);
+      if (cancelled && from >= 0) { slots[from] = it.day; it.cell = from; applyTargets(false); redraw(); return; }
+      settle(it, t, from, trayIdx);
     }
 
     // ---- keyboard input ------------------------------------------------------------------
+    function describeCell(c) { return "Deska " + (Math.floor(c / perBoard) + 1) + ", políčko " + (c % perBoard + 1); }
+
     function onKey(e) {
       if (solved) return;
       const k = e.key;
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (kb.mode === "tray") {
+        if (k === "b" || k === "B") {
+          e.preventDefault();
+          kb.mode = "board"; kb.holding = null; kb.from = -1;
+          say(describeCell(kb.cell) + (slots[kb.cell] ? ", položený dílek." : ", prázdné."));
+          redraw();
+          return;
+        }
         if (!trayOrder.length) return;
         let i = Math.min(kb.trayIdx, trayOrder.length - 1);
         if (arrows[k]) {
@@ -437,11 +510,9 @@
         } else if (k === "Home") i = 0;
         else if (k === "End") i = trayOrder.length - 1;
         else if (k === "Enter" || k === " ") {
-          kb.holding = trayOrder[i]; kb.mode = "board";
-          const it = items.get(kb.holding);
-          kb.cell = it.board * perBoard; // start on the first cell of its board
+          kb.holding = trayOrder[i]; kb.from = -1; kb.trayIdx0 = i; kb.mode = "board";
           e.preventDefault();
-          say("Dílek " + it.day + " zvednut. Vyberte políčko šipkami a potvrďte Enterem.");
+          say("Dílek " + kb.holding + " zvednut. Vyberte políčko šipkami a potvrďte Enterem.");
           redraw();
           return;
         } else return;
@@ -451,26 +522,44 @@
         redraw();
         return;
       }
-      const cells = opts.boards * perBoard;
+      // board mode
+      const cells = total;
       if (arrows[k]) {
         const [dx, dy] = arrows[k];
         kb.cell = Math.max(0, Math.min(cells - 1, kb.cell + dx + dy * opts.cols));
       } else if (k === "PageUp") kb.cell = Math.max(0, kb.cell - perBoard);
       else if (k === "PageDown") kb.cell = Math.min(cells - 1, kb.cell + perBoard);
-      else if (k === "Escape") { kb.mode = "tray"; kb.holding = null; say("Zrušeno."); redraw(); e.preventDefault(); return; }
-      else if (k === "Enter" || k === " ") {
+      else if (k === "t" || k === "T") {
+        if (kb.holding) return;
+        e.preventDefault(); kb.mode = "tray"; say("Zpět k nepoloženým dílkům."); redraw(); return;
+      } else if (k === "Escape") {
         e.preventDefault();
-        const it = items.get(kb.holding);
-        const target = Math.floor(kb.cell / perBoard) * 1000 + (kb.cell % perBoard);
-        if (it && target === it.board * 1000 + it.idx) {
-          kb.mode = "tray"; kb.holding = null;
-          place(it);
-          if (!solved) say("Dílek " + it.day + " sedí.");
-        } else say("Sem dílek nepatří, zkuste jiné políčko.");
+        if (kb.holding) {
+          const it = items.get(kb.holding);
+          if (kb.from >= 0) { slots[kb.from] = it.day; it.cell = kb.from; applyTargets(false); }
+          kb.holding = null; kb.mode = kb.from >= 0 ? "board" : "tray";
+          say("Zrušeno.");
+        } else { kb.mode = "tray"; say("Zpět k nepoloženým dílkům."); }
+        redraw();
+        return;
+      } else if (k === "Enter" || k === " ") {
+        e.preventDefault();
+        if (kb.holding) {
+          const it = items.get(kb.holding);
+          const from = kb.from, idx = kb.trayIdx0;
+          kb.holding = null; kb.mode = from >= 0 ? "board" : "tray";
+          settle(it, kb.cell, from, idx);
+          if (!solved) say("Dílek " + it.day + " položen: " + describeCell(kb.cell).toLowerCase() + ".");
+        } else if (slots[kb.cell]) {
+          const it = items.get(slots[kb.cell]);
+          kb.holding = it.day; kb.from = kb.cell; slots[kb.cell] = 0; it.cell = -2;
+          say("Dílek " + it.day + " zvednut. Vyberte políčko a potvrďte Enterem.");
+          redraw();
+        } else say(describeCell(kb.cell) + " je prázdné.");
         return;
       } else return;
       e.preventDefault();
-      say("Deska " + (Math.floor(kb.cell / perBoard) + 1) + ", políčko " + (kb.cell % perBoard + 1) + ".");
+      say(describeCell(kb.cell) + (slots[kb.cell] && slots[kb.cell] !== kb.holding ? ", položený dílek." : ", prázdné."));
       redraw();
     }
 
@@ -478,9 +567,11 @@
     function reset() {
       forget();
       solved = false;
-      items.forEach((it) => { it.placed = false; });
+      slots.fill(0);
+      items.forEach((it) => { it.cell = -1; });
       trayOrder = shuffle();
-      kb = { mode: "tray", trayIdx: 0, cell: 0, holding: null };
+      doneBoards = new Set();
+      kb = { mode: "tray", trayIdx: 0, cell: 0, holding: null, from: -1, trayIdx0: 0 };
       save();
       resize();
     }
@@ -494,9 +585,10 @@
     function start() {
       const saved = load();
       if (saved) {
-        saved.placed.forEach((d) => { items.get(d).placed = true; });
+        saved.slots.forEach((d, c) => { slots[c] = d; if (d) items.get(d).cell = c; });
         trayOrder = saved.tray.slice();
-        solved = !!saved.solved && trayOrder.length === 0;
+        doneBoards = computeDone();
+        solved = doneBoards.size === opts.boards;
       } else {
         trayOrder = shuffle();
       }
@@ -530,7 +622,7 @@
       if (!alive) return;
       loaded.forEach(({ day, img }) => {
         const c = cellOf(day);
-        items.set(day, { day, img, board: c.board, idx: c.idx, placed: false });
+        items.set(day, { day, img, board: c.board, idx: c.idx, cell: -1 });
       });
       status.textContent = "";
       start();

@@ -17,6 +17,7 @@
   <meta name="twitter:image" content="https://grafit.games/assets/roboti4.png" />
   <link rel="icon" type="image/png" href="../../assets/Robot.png" />
   <link rel="stylesheet" href="calendar.css" />
+  <link rel="stylesheet" href="puzzle.css" />
 </head>
 <body>
   <!-- Festive decorations -->
@@ -31,6 +32,13 @@
 
   <!-- Doors grid remains empty until JS renders the randomized order -->
   <main class="grid" id="grid" aria-live="polite"></main>
+
+  <section class="puzzle-panel" id="puzzlePanel" hidden>
+    <p class="puzzle-panel__lead">
+      Všechny obrázky jsou odemčené! Složte z dílků čtyři obrázky a zjistěte, jaké slovo se v nich skrývá.
+    </p>
+    <div id="puzzleMount"></div>
+  </section>
 
   <section class="finale-panel" id="finalePanel" hidden>
     <p class="finale-panel__lead">
@@ -75,6 +83,7 @@
   </footer>
 
   <script src="themes.js" defer></script>
+  <script src="puzzle.js" defer></script>
   <script src="gamesize.js" defer></script>
   <script src="calendar.js" defer></script>
   <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
