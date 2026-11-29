@@ -8,8 +8,9 @@
    - every door (.door[data-theme]), which always wears the palette of its own week,
      so the grid itself shows how the look changes over the 24 days.
 
-   The colours are DRAFTS taken from the sheltzy32 palette (https://lospec.com/palette-list/sheltzy32),
-   chosen from the week themes in poznamky.md. Tweak freely; only the variables below are used.
+   The colours are the palettes picked by the owner on 2026-11-29 (variant B of each week in the
+   planner), moods from poznamky.md. Their values are also listed in docs/pro-honzu.md; keep both
+   in sync. Only the variables below are used.
 
    --bg, --glow-1/2   page background (base colour and two corner glows)
    --panel            dialog background
@@ -26,84 +27,84 @@
 :root,
 :root[data-theme="theme-1"],
 .door[data-theme="theme-1"] {
-  --bg: #2b1a17;
-  --glow-1: #683c34;
-  --glow-2: #566a89;
-  --panel: #26171a;
-  --panel-rgb: 38, 23, 26;
-  --door-from: #683c34;
-  --door-to: #331c1a;
-  --text: #ffdba5;
-  --muted: #ccac68;
-  --accent: #f4b03c;
-  --accent-light: #ffa468;
-  --accent-rgb: 244, 176, 60;
-  --accent-hover: #ffda70;
-  --accent-shadow: #5a2c14;
-  --message: #ffdba5;
+  --bg: #1f2422;
+  --glow-1: #4a5650;
+  --glow-2: #6b6a55;
+  --panel: #1b201e;
+  --panel-rgb: 27, 32, 30;
+  --door-from: #4b5750;
+  --door-to: #252c29;
+  --text: #ece3d0;
+  --muted: #aeb4a2;
+  --accent: #e8943a;
+  --accent-light: #f2b872;
+  --accent-rgb: 232, 148, 58;
+  --accent-hover: #f2b872;
+  --accent-shadow: #111412;
+  --message: #ece3d0;
   --warn: #ec614a;
 }
 
 /* Week 2 (days 7-12): ground frost, waiting for winter. */
 :root[data-theme="theme-2"],
 .door[data-theme="theme-2"] {
-  --bg: #0f2229;
-  --glow-1: #2c5b6d;
-  --glow-2: #222a5c;
-  --panel: #0e2027;
-  --panel-rgb: 14, 32, 39;
-  --door-from: #2c5b6d;
-  --door-to: #12303a;
-  --text: #cce2e1;
-  --muted: #8babbf;
-  --accent: #8cffde;
-  --accent-light: #c9ec85;
-  --accent-rgb: 140, 255, 222;
-  --accent-hover: #cce2e1;
-  --accent-shadow: #0d4a4a;
-  --message: #cce2e1;
+  --bg: #141c26;
+  --glow-1: #3a5068;
+  --glow-2: #4a4f72;
+  --panel: #121921;
+  --panel-rgb: 18, 25, 33;
+  --door-from: #3d566e;
+  --door-to: #1b2a3a;
+  --text: #e3edf5;
+  --muted: #9fb4c8;
+  --accent: #bfe3ff;
+  --accent-light: #e6f4ff;
+  --accent-rgb: 191, 227, 255;
+  --accent-hover: #e6f4ff;
+  --accent-shadow: #0c131a;
+  --message: #e3edf5;
   --warn: #ff94b3;
 }
 
 /* Week 3 (days 13-18): first snow, fragile ice. */
 :root[data-theme="theme-3"],
 .door[data-theme="theme-3"] {
-  --bg: #161d4a;
-  --glow-1: #3953c0;
-  --glow-2: #5e96dd;
-  --panel: #141a40;
-  --panel-rgb: 20, 26, 64;
-  --door-from: #3953c0;
-  --door-to: #1f2a74;
-  --text: #f2faff;
-  --muted: #9cd8fc;
-  --accent: #9cd8fc;
-  --accent-light: #cce2e1;
-  --accent-rgb: 156, 216, 252;
-  --accent-hover: #ffffff;
-  --accent-shadow: #14205e;
-  --message: #e4f4ff;
+  --bg: #0d2630;
+  --glow-1: #2f7f95;
+  --glow-2: #6fb7c9;
+  --panel: #0b212a;
+  --panel-rgb: 11, 33, 42;
+  --door-from: #2f7f95;
+  --door-to: #154554;
+  --text: #f0fbff;
+  --muted: #9ccfdb;
+  --accent: #a8f0ff;
+  --accent-light: #dcfaff;
+  --accent-rgb: 168, 240, 255;
+  --accent-hover: #dcfaff;
+  --accent-shadow: #091f26;
+  --message: #f0fbff;
   --warn: #ff94b3;
 }
 
 /* Week 4 (days 19-24): deep winter, white nostalgia, presents. */
 :root[data-theme="theme-4"],
 .door[data-theme="theme-4"] {
-  --bg: #1b0d2e;
-  --glow-1: #663b93;
-  --glow-2: #800c53;
-  --panel: #1a0c2a;
-  --panel-rgb: 26, 12, 42;
-  --door-from: #663b93;
-  --door-to: #38002c;
-  --text: #fff6ae;
-  --muted: #c3b0f0;
-  --accent: #ffda70;
-  --accent-light: #fff6ae;
-  --accent-rgb: 255, 218, 112;
-  --accent-hover: #ffffff;
-  --accent-shadow: #38002c;
-  --message: #fff6ae;
+  --bg: #0b1226;
+  --glow-1: #2a3a7a;
+  --glow-2: #7a5a1c;
+  --panel: #0a1021;
+  --panel-rgb: 10, 16, 33;
+  --door-from: #2c3f86;
+  --door-to: #141c44;
+  --text: #fff7e0;
+  --muted: #b5bde0;
+  --accent: #f6c453;
+  --accent-light: #ffe2a0;
+  --accent-rgb: 246, 196, 83;
+  --accent-hover: #ffe2a0;
+  --accent-shadow: #090d1f;
+  --message: #fff7e0;
   --warn: #ff94b3;
 }
 

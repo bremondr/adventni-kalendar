@@ -80,6 +80,42 @@ python -m http.server 8080 --directory _site
 
 Pak otevři <http://localhost:8080/calendar/2026/>. Se zámkem data vypnutým funguje `?day=15` a `?theme=theme-3`.
 
+## Hesla
+
+**Hesla jsou vždy jedno slovo** a hráč je píše ručně, proto se před použitím normalizují:
+
+1. odstraní se diakritika (Unicode NFD a zahození kombinujících znaků: `ž→z`, `ř→r`, `ů→u` …),
+2. všechna písmena se převedou na malá,
+3. odstraní se **všechny** mezery a jiné bílé znaky (ne jen okraje; hráče to nepustí do slepé uličky,
+   když omylem přidá mezeru uvnitř slova).
+
+Příklad: `  Příšerně Žluťoučký ` → `prisernezlutoucky`.
+
+- V prohlížeči to dělá jediná funkce `normalizePassword` v `calendar.js` (odemknutí dne, uložená
+  hesla, finále).
+- `encrypt-image.ps1` a `encrypt-message.ps1` použijí stejná pravidla (`ConvertTo-NormalizedPassword`),
+  takže do `private/*.csv` patří heslo klidně s diakritikou a velkými písmeny; klíč se odvodí z normalizované podoby.
+- Změníš-li pravidla na jednom místě, změň je na všech třech (a znovu zašifruj).
+- Ověření: `python tools/check.py --site _site` porovná `normalizePassword` s referenční
+  implementací v Pythonu (potřebuje `node`; bez něj se přeskočí).
+
+Úložné klíče v prohlížeči (`calendarUnlocked-2026`, `calendarFinalMessage-2026`) obsahují rok, aby se
+nemíchaly s kalendářem z minulého roku na stejné doméně. **Po spuštění je neměň**, hráčům by zmizel
+postup; `tools/check.py` hlídá, že klíče rok obsahují.
+
+Názvy týdenních motivů (`CALENDAR_THEMES` v `themes.js`) jsou jen pracovní popisky; hráčům se
+nezobrazují (`SHOW_THEME_NAMES = false`).
+
+## Zástupný obsah a pokyny
+
+Dokud nejsou hotové hry a obrázky, jsou v `games/<den>/` zástupné hry a v `images/<den>.json` šifrované
+obrázky s velkým číslem dne (hesla ze seznamu u majitele, v repozitáři nejsou). Co je ještě zástupné,
+vypisuje `placeholders.json`; `tools/check.py --release` neprojde, dokud je v něm den, který už nastal.
+Zástupný obsah vyrobí `tools/make_placeholders.py`.
+
+- Pro autora her: [docs/pro-honzu.md](docs/pro-honzu.md)
+- Pro Claude agenty: [docs/pokyny-pro-agenta.md](docs/pokyny-pro-agenta.md)
+
 ## Tajné věci
 
 - Hesla a nešifrované podklady patří **jen** do `private/` (nikdy se necommitují; `tools/check.py` hlídá,
