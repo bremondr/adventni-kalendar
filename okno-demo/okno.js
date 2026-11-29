@@ -133,7 +133,8 @@
     const rand = rng(seed);
     let out = "";
     for (let i = 0; i < count; i++) {
-      out += `<use href="#sp" class="tw" x="${f1(8 + rand() * 264)}" y="${f1(ymin + rand() * yspan)}" style="--t:${f1(2.4 + rand() * 2.4)}s;--d:${f1(-rand() * 4)}s" fill="${fill}"/>`;
+      const sc = 0.5 + rand() * 0.7;
+      out += `<use href="#sp" transform="translate(${f1(8 + rand() * 264)},${f1(ymin + rand() * yspan)}) scale(${f1(sc)})" opacity="${f1(0.55 + rand() * 0.45)}" fill="${fill}"/>`;
     }
     return out;
   }
@@ -396,7 +397,7 @@
         </g></g>
         <g transform="translate(176,288)"><circle data-n="burst" r="10" fill="none" stroke="var(--accent-light)" stroke-width="2"/></g>
         <g transform="translate(0,0)"><g data-n="shoot"><g transform="rotate(61)"><path d="M-46,0 L0,0" stroke="url(#tailG)" stroke-width="3.4" stroke-linecap="round"/><circle r="3.6" fill="#fff7e0"/></g></g></g>
-        ${flakes(9, 33, 0.9)}`;
+        ${flakes(18, 33)}`;
       },
       play(T) {
         const p = (x, y = 0, s = 1) => ({ transform: tr(x, y, s) });
@@ -419,7 +420,7 @@
         T("figure-m", [[0, p(0, 0), "linear"], [10.5, p(0, 0), "ease-in-out"], [12.2, p(-44, 0), "ease-in-out"], [12.8, p(-44, 0), "ease-in-out"], [14.0, p(0, 0)]]);
         T("figure-b", [[0, p(0, 0)], ...walkBob(10.6, 12.1), [12.2, p(0, 0)], ...walkBob(12.9, 14), [14.1, p(0, 0)]]);
         T("gift-held", [[0, { opacity: 0 }], [12.5, { opacity: 0 }], [12.51, { opacity: 1 }]]);
-        T("comet", [[0, { transform: tr(330, 30) }, "linear"], [17, { transform: tr(150, 112) }]]);
+        T("comet", [[0, { opacity: 0, transform: tr(340, 6) }, "linear"], [2, { opacity: 0, transform: tr(325, 12) }, "linear"], [4, { opacity: 1, transform: tr(285, 28) }, "ease-out"], [15, { opacity: 1, transform: tr(150, 104) }]]);
         T("topstar", [[0, { opacity: 0, transform: tr(0, 0, 0) }], [14.8, { opacity: 0, transform: tr(0, 0, 0) }], [15.6, { opacity: 1, transform: tr(0, 0, 3.2) }, "ease-out"], [16.6, { opacity: 1, transform: tr(0, 0, 2.4) }]]);
       },
       frost: "static",
