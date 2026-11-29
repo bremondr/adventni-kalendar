@@ -17,8 +17,8 @@ dohraje, hra mu ukáže **jedno slovo**. To slovo hráč napíše do pole pod hr
 - Na tom, jak hra slovo ukáže, se můžeš svobodně rozhodnout: nápis na konci, odměna za splnění levelu,
   písmena sbíraná během hry. Důležité je, aby slovo hráč na konci opravdu znal.
 
-Pozor: slovo bude ve tvém buildu přítomné (hra ho přece ukazuje), takže ho s dost snahy najde i ten,
-kdo build rozbalí. Jako loni to bereme jako přijatelné. Jestli chceš slovo trochu zamaskovat (třeba
+Pozor: slovo bude ve tvém exportu přítomné (hra ho přece ukazuje), takže ho s dost snahy najde i ten,
+kdo export rozbalí. Bereme to jako přijatelné. Jestli chceš slovo trochu zamaskovat (třeba
 poskládat ho za běhu z kousků), neublíží to, ale není to nutné.
 
 ## Termíny
@@ -56,40 +56,78 @@ moodboard nebo vlastní grafiku, budeme rádi, když sedí k těmto barvám.
 Dosud nerozhodnuté: **jakou postavu hráč ovládá** a seznam her se screenshoty, které využijeme. To řeší
 Ondra, napíše ti.
 
-## Technické zadání (Unity WebGL)
+## Technické zadání (Godot 4, Web export)
 
-Hra je **Unity WebGL build**. Jako loni:
+Letos jsou **všechny hry z Godotu 4** (web export). Kalendář hru ukáže v okně jako iframe se stránkou
+`games/<číslo dne>/index.html`, takže hra je samostatná webová stránka.
 
-- Název buildu: **`Day_<číslo dne>`**, tedy `Day_1`, `Day_2`, ...
-- Export dá složku `Build/` se čtyřmi soubory: `Day_N.loader.js`, `Day_N.framework.js.unityweb`,
-  `Day_N.wasm.unityweb`, `Day_N.data.unityweb`, a dále `TemplateData/` a `index.html`.
-- Výsledek patří do složky **`games/<číslo dne>/`** v repozitáři:
+### Nastavení exportu
+
+- Verze **Godot 4.7.2** (stejná jako v ukázkové hře dne 1). Ať jsou všechny hry z jedné verze.
+- `Project > Export > Web`, **vypni „Thread Support“** (jednovláknový export). GitHub Pages neumí
+  posílat hlavičky COOP/COEP, které vícevláknový export potřebuje, a hra by se nespustila.
+- **Bez GDExtension** (ty by vyžadovaly vlákna).
+- Nespoléhej na pevné rozlišení: nastav v projektu roztažení (`Stretch Mode`, např. `canvas_items`,
+  aspect `keep`). Okno v kalendáři má poměr zhruba 8:5; hra s jiným poměrem funguje (kolem ní budou
+  černé okraje), ale nejlíp vypadá hra, která mu odpovídá. Hra by měla fungovat i na užším okně.
+- Ovládání z klávesnice a myši, ideálně i dotyk.
+
+### Kam exportovat
+
+Exportuj rovnou do **`games/<číslo dne>/`** a hlavní soubor pojmenuj **`index.html`**. Godot pojmenuje
+ostatní soubory podle jména html (`index.js`, `index.wasm`, `index.pck`, ...). **Nic nepřejmenovávej**,
+nech všechno, jak to Godot vyexportoval. Do `games/<N>/` patří **všechno ze složky exportu**:
+`index.html`, `.js`, `.wasm`, `.pck`, `.png` (náhled a ikony) a `*.audio.worklet.js` /
+`*.audio.position.worklet.js`.
 
 ```text
 games/7/
   index.html
-  Build/Day_7.loader.js
-  Build/Day_7.framework.js.unityweb
-  Build/Day_7.wasm.unityweb
-  Build/Day_7.data.unityweb
-  TemplateData/...
+  index.js
+  index.wasm
+  index.pck
+  index.png
+  index.icon.png
+  index.apple-touch-icon.png
+  index.audio.worklet.js
+  index.audio.position.worklet.js
 ```
 
-- Kalendář hru načítá do okna s plátnem, které se roztáhne na šířku okna, takže se ve hře **nesmí
-  spoléhat na pevné rozlišení**. Loňských 960×600 je dobrý odhad poměru; hra by měla fungovat i na
-  užším okně a na dotyku.
-- Velikost: loni měla každá hra kolem 18 MB. Jeden soubor v repozitáři nesmí přesáhnout 100 MB a celé
-  repozitáře doporučujeme držet pod zhruba 1 GB, tak nepřidávej zbytečně těžké assety.
-- Ovládání z klávesnice a myši, ideálně i dotyk.
+(Ukázková hra dne 1 má místo `index` jméno projektu, např. `advent-calendar.js`. To je v pořádku:
+důležité je, aby `index.html` ukazoval na soubory, které leží vedle něj.)
+
+### Jak hra ukáže slovo
+
+Hra na konci ukáže hráči **jedno slovo**: nápisem na obrazovce, odměnou za level nebo poskládaným
+z písmen sbíraných během hry. Hráč ho přepíše do pole pod hrou. Kalendář slovo nezná a hra mu ho
+nepředává.
+
+### Velikosti
+
+- Godot web export má **`.wasm` kolem 40 MB na hru** (engine) plus `.pck` s daty hry. 24 her je tedy
+  zhruba **1 GB**, což je na hranici toho, co GitHub unese (repozitář i Pages doporučují držet se pod
+  zhruba 1 GB). Jeden soubor v repozitáři nesmí přesáhnout 100 MB.
+- Pravděpodobně proto bude potřeba **sdílet engine** mezi hrami (jedno `.wasm` pro všechny).
+  O tom se rozhodne později; zatím nic takového nedělej a exportuj běžně.
+- `tools/check.py` vypíše celkovou velikost `games/` a **varuje** nad 700 MB celkem nebo nad 90 MB
+  u jednoho souboru (jen varování). Držet `.pck` malé (komprimované textury a zvuky) pomáhá.
 
 ## Jak hru vyzkoušet
 
-Dnes je v každém `games/<N>/` **zástupná hra** (jen nápis „Zástupná hra dne N“). Tvůj build ji nahradí.
+Dnes je v každém `games/<N>/` **zástupná hra** (jen `index.html` s nápisem „Zástupná hra dne N“).
+Tvůj export ji nahradí.
 
 1. Naklonuj repozitář a vytvoř větev, např. `hra-7`.
-2. Smaž obsah `games/7/` a nakopíruj tam svůj build.
+2. Smaž obsah `games/7/` (zástup) a exportuj do něj z Godotu (viz výše).
 3. Otevři `placeholders.json` a z pole `"games"` smaž číslo **7** (že už nejde o zástupnou hru).
-4. Spusť náhled podle README, kapitola „Lokální náhled“. Stručně:
+4. Hru zkus samotnou: web export neběží z `file://`, potřebuje lokální server:
+
+```bash
+python -m http.server 8000 --directory games/7
+```
+
+   a otevři <http://localhost:8000/>.
+5. Pak ji zkus v kalendáři podle README, kapitola „Lokální náhled“. Stručně:
 
 ```bash
 git clone --depth 1 https://github.com/bremondr/grafit-games-web.git .web-cache
@@ -98,9 +136,10 @@ python tools/check.py --site _site
 python -m http.server 8080 --directory _site
 ```
 
-5. Otevři <http://localhost:8080/calendar/2026/> (s odemčeným zámkem data jsou všechna okénka klikatelná).
-6. Klikni na dvířka svého dne. Hra se načte. Zkus zadat heslo ze seznamu (obrázek dne je zatím jen
-   zástupný, velké číslo), zkus i velká písmena a verzi bez diakritiky.
+6. Otevři <http://localhost:8080/calendar/2026/> (s odemčeným zámkem data jsou všechna okénka klikatelná).
+7. Klikni na dvířka svého dne. Hra se načte v okně. Zkontroluj, že reaguje na klávesnici (bez dalšího
+   kliknutí), že po zavření okna zmizí zvuk a že funguje i na užším okně. Zkus zadat heslo ze seznamu
+   (obrázek dne je zatím jen zástupný, velké číslo), zkus i velká písmena a verzi bez diakritiky.
 
 ## Jak hru odevzdat
 
@@ -109,6 +148,7 @@ python -m http.server 8080 --directory _site
 - Po sloučení do `main` se hra objeví na stagingu (<https://bremondr.github.io/adventni-kalendar/>), kde
   ji uvidí všichni z týmu. **Ostré nasazení (větev `release`) pouští Ondra**, ty nic nenasazuješ.
 - Před odevzdáním musí projít `python tools/check.py --site _site` (zelené `OK`).
+- **Hesla do pull requestu ani do repozitáře nepatří** (ani do popisu PR a commit zpráv).
 
 ## Co do repozitáře nepatří
 
