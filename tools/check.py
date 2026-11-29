@@ -12,6 +12,7 @@ Verifies that
   4. nothing from private/ is tracked by git (this repo is public),
   5. every localStorage/sessionStorage key in calendar.js contains the year,
   6. normalizePassword() in calendar.js matches a Python reference (when node is available).
+It also verifies that the engine and pack named in a Godot export's GODOT_CONFIG exist.
 It also prints the size of games/ and warns (never fails) above 700 MB in total or 90 MB in one file.
 With --release it also requires that the date lock is on, and that every day open today
 (Prague time, or --through-day N) is complete and no longer a placeholder (placeholders.json),
@@ -147,6 +148,40 @@ def check_games_size():
             print(f"  WARNING: {path.relative_to(ROOT).as_posix()} is {size / 1e6:.0f} MB (over {GAMES_WARN_FILE_MB} MB; GitHub rejects files over 100 MB)")
 
 
+def check_godot_games():
+    """A Godot export's index.html names its engine and pack in GODOT_CONFIG; they must exist.
+
+    Works for a standalone export (files next to index.html) and for the shared engine
+    (games/_engine/<version>/, see tools/share_engine.py). Also warns when a game still carries
+    its own copy of an engine that is identical to a shared one.
+    """
+    shared = {}
+    for wasm in (ROOT / "games" / "_engine").glob("*/godot.wasm"):
+        shared[wasm.stat().st_size] = wasm
+    for index in sorted((ROOT / "games").glob("*/index.html")):
+        text = index.read_text(encoding="utf-8-sig")
+        m = re.search(r"const GODOT_CONFIG = (\{.*?\});", text)
+        if not m:
+            continue
+        rel = index.parent.relative_to(ROOT).as_posix()
+        try:
+            config = json.loads(m.group(1))
+        except ValueError:
+            problems.append(f"{rel}/index.html: GODOT_CONFIG is not valid JSON")
+            continue
+        exe = config.get("executable", "")
+        pack = config.get("mainPack") or f"{exe}.pck"
+        needed = [f"{exe}.wasm", f"{exe}.js", pack]
+        for name in needed:
+            if not (index.parent / name).resolve().is_file():
+                problems.append(f"{rel}: GODOT_CONFIG needs '{name}' but it does not exist")
+        own = index.parent / f"{exe}.wasm"
+        if "_engine" not in exe and own.is_file() and own.stat().st_size in shared:
+            import filecmp
+            if filecmp.cmp(own, shared[own.stat().st_size], shallow=False):
+                print(f"  WARNING: {rel} carries its own copy of the shared engine; run tools/share_engine.py {index.parent.name} to save {own.stat().st_size / 1e6:.0f} MB")
+
+
 def check_themes():
     text = (ROOT / "themes.js").read_text(encoding="utf-8-sig")
     found = re.findall(r'id:\s*"([^"]+)"\s*,\s*name:\s*(?:"[^"]*"|null)\s*,\s*startDay:\s*(\d+)', text)
@@ -230,6 +265,7 @@ def main() -> int:
     check_content(through)
     check_placeholders(through)
     check_games_size()
+    check_godot_games()
     check_themes()
     check_private()
     check_storage_keys()
