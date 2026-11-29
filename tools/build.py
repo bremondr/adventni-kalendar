@@ -17,8 +17,9 @@ Two modes:
 'auto' (the days open today in Prague, see tools/unlock.py). Files of days after
 that never leave this repo; messages/finale.json is included from day 24.
 
---with-demo additionally copies puzzle-demo/ (the puzzle prototype). Only the staging
-workflow passes it; the release workflow never does, so the demo never reaches grafit.games.
+--with-demo additionally copies the demo pages in DEMO_DIRS (puzzle-demo/, the puzzle prototype,
+and okno-demo/, the window animation for the posters). Only the staging workflow passes it; the
+release workflow never does, so the demos never reach grafit.games.
 
 Only the files listed below are deployed. private/, tools/, the encrypt scripts
 and everything else stay in this repo.
@@ -36,6 +37,8 @@ YEAR = str(unlock.YEAR)
 FILES = ["index.html", "calendar.css", "calendar.js", "themes.js", "gamesize.js", "puzzle.js", "puzzle.css"]
 # games/<day>/ is copied as a whole, whatever the files are (html, js, wasm, pck, png, *.worklet.js ...).
 DIRS = ["games", "images", "messages"]
+# Standalone demo pages, copied only with --with-demo (staging), never to the live site.
+DEMO_DIRS = ["puzzle-demo", "okno-demo"]
 REDIRECT = (
     '<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Staging</title>\n'
     '<meta http-equiv="refresh" content="0; url=calendar/{year}/">\n'
@@ -84,7 +87,7 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="output folder (is emptied first)")
     parser.add_argument("--web", help="checkout of grafit-games-web; builds a whole site tree")
     parser.add_argument("--year", default=YEAR)
-    parser.add_argument("--with-demo", action="store_true", help="also copy puzzle-demo/ (staging only)")
+    parser.add_argument("--with-demo", action="store_true", help="also copy the demo pages (puzzle-demo/, okno-demo/; staging only)")
     parser.add_argument("--through-day", default="all", help="a number, 'all' (default) or 'auto' (today, Prague)")
     args = parser.parse_args()
 
@@ -104,7 +107,8 @@ def main() -> int:
         shutil.copytree(web / "assets", out / "assets")
         count = copy_calendar(out / "calendar" / args.year, through)
         if args.with_demo:
-            shutil.copytree(ROOT / "puzzle-demo", out / "calendar" / args.year / "puzzle-demo")
+            for name in DEMO_DIRS:
+                shutil.copytree(ROOT / name, out / "calendar" / args.year / name)
         (out / "index.html").write_text(REDIRECT.format(year=args.year), encoding="utf-8")
     else:
         count = copy_calendar(out, through)
