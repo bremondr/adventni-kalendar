@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>pickGameScale: running</title>
+<style>body{font:14px monospace;background:#111;color:#ddd;padding:16px}.ok{color:#7c7}.bad{color:#f66}td,th{padding:2px 10px;text-align:right}</style>
+</head>
+<body>
+<h1>pickGameScale</h1>
+<p>Open directly or run: <code>msedge --headless --dump-dom file:///.../tests/gamesize-test.html</code>. The title says PASS or FAIL.</p>
+<table id="out"><tr><th>room</th><th>dpr</th><th>k</th><th>css size</th><th>sharp</th><th>expected</th><th></th></tr></table>
+<script src="../gamesize.js"></script>
+<script>
+// [availW, availH, dpr, expected k (0 = smooth fit), expected cssW, expected cssH, expected sharp, minFill?]
+const CASES = [
+  [640, 360, 1, 1, 640, 360, true],
+  [639, 359, 1, 0.9972, 638.2222, 359, false],
+  [1366, 768, 1, 2, 1280, 720, true],
+  [1280, 720, 1, 2, 1280, 720, true],
+  [1920, 1080, 1, 3, 1920, 1080, true],
+  [1920, 1200, 1, 3, 1920, 1080, true], // the reference screenshot: 3x, black bars above and below
+  [2560, 1440, 1, 4, 2560, 1440, true],
+  [3840, 2160, 1, 6, 3840, 2160, true],
+  [1000, 1000, 1, 1, 640, 360, true],
+  [390, 844, 1, 0.609375, 390, 219.375, false], // phone, portrait, smooth shrink
+  [390, 844, 2, 1, 320, 180, true],             // phone with dpr 2: 1x = 640 device px, sharp
+  [360, 700, 3, 1, 213.3333, 120, true],
+  [1280, 720, 1.25, 2, 1024, 576, true],        // 2.5x fits, 2x is sharp
+  [1366, 768, 1.25, 2, 1024, 576, true],
+  [1920, 1080, 1.25, 3, 1536, 864, true],
+  [1920, 1200, 1.25, 3, 1536, 864, true],
+  [1280, 720, 1.5, 3, 1280, 720, true],
+  [1920, 1080, 1.5, 4, 1706.6667, 960, true],
+  [1920, 1080, 2, 6, 1920, 1080, true],
+  [2560, 1440, 2, 8, 2560, 1440, true],
+  [1000, 1000, 1, 0, 1000, 562.5, false, 0.75], // guard: 1x would fill 64% of the room, below 75%: smooth fit
+  [0, 0, 1, 0, 0, 0, false],
+  [800, 600, NaN, 1, 640, 360, true],           // broken dpr falls back to 1
+];
+const near = (a, b) => Math.abs(a - b) < 0.001;
+let failed = 0;
+const table = document.getElementById("out");
+for (const [w, h, dpr, ek, ew, eh, es, minFill] of CASES) {
+  const r = GameSize.pickGameScale(w, h, dpr, minFill);
+  // ek 0 means "smooth fit": only check the size
+  const ok = near(r.cssW, ew) && near(r.cssH, eh) && r.sharp === es && (ek === 0 || near(r.k, ek)) &&
+    (!r.sharp || Number.isInteger(r.k));
+  if (!ok) failed++;
+  const tr = table.insertRow();
+  tr.innerHTML = `<td>${w}×${h}</td><td>${dpr}</td><td>${r.k.toFixed(3)}</td><td>${r.cssW.toFixed(2)}×${r.cssH.toFixed(2)}</td><td>${r.sharp}</td><td>${ew}×${eh}</td><td class="${ok ? "ok" : "bad"}">${ok ? "ok" : "FAIL"}</td>`;
+}
+document.title = failed ? `FAIL ${failed}/${CASES.length}` : `PASS ${CASES.length}/${CASES.length}`;
+</script>
+</body>
+</html>

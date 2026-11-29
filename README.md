@@ -9,9 +9,10 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 
 ## Obsah
 
-- `index.html`, `calendar.css`, `calendar.js`, `themes.js` – samotný kalendář (statický web bez buildu).
+- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `gamesize.js` – samotný kalendář (statický web bez buildu).
 - `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
+- `tests/gamesize-test.html` – test funkce, která vybírá velikost hry (otevři v prohlížeči nebo `msedge --headless --dump-dom`).
 - `encrypt-image.ps1`, `encrypt-message.ps1` – skripty, které z `private/` vyrobí zašifrované soubory výše (PowerShell).
 - `private/` – **jen na tvém disku**, v `.gitignore`: hesla (`secret.csv`, `final-secret.csv`) a původní obrázky.
 - `tools/build.py` – složí nasaditelnou podobu kalendáře (volitelně jen dny do `--through-day`);

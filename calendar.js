@@ -24,6 +24,10 @@ const closeModal = document.getElementById("closeModal");
 const unlockHint = document.getElementById("unlockHint");
 const gamePanel = document.getElementById("gamePanel");
 const replayGameLink = document.getElementById("replayGame");
+const gameToolbar = document.getElementById("gameToolbar");
+const fullscreenButton = document.getElementById("fullscreenGame");
+const modalHead = modal.querySelector(".modal-head");
+const modalBody = modal.querySelector(".modal-body");
 const footerTrack = document.getElementById("footerTrack");
 const footerRobot = document.getElementById("footerRobot");
 const footerText = document.getElementById("footerText");
@@ -77,6 +81,7 @@ function openDay(day) {
   resetModalState();
   setGameSource(day);
   modal.showModal();
+  updateGameSize();
   autoUnlockIfStored(day);
 }
 
@@ -94,7 +99,7 @@ function resetModalState() {
   dayImage.setAttribute("aria-hidden", "true");
   dayInput.value = "";
   unlockHint.style.display = "none";
-  gamePanel.hidden = false;
+  setGamePanelHidden(false);
   replayGameLink.hidden = true;
 }
 
@@ -181,8 +186,9 @@ async function showImageForPassword(password, day) {
   dayImage.alt = `Obrazek pro den ${day}`;
   dayImage.hidden = false;
   dayImage.removeAttribute("aria-hidden");
-  gamePanel.hidden = true;
+  setGamePanelHidden(true);
   replayGameLink.hidden = false;
+  updateGameSize();
   setDoorPreview(day, blob);
 }
 
@@ -223,6 +229,7 @@ function registerEvents() {
     );
   });
   closeModal.addEventListener("click", () => modal.close());
+  setupGameSizing();
   modal.addEventListener("close", () => {
     resetModalState();
     teardownGame();
@@ -599,18 +606,142 @@ function mountGameFrame(day, url) {
   const loading = gamePanel.querySelector(".game-loading");
   frame.addEventListener("load", () => {
     loading.hidden = true;
-    // Hand keyboard focus to the game so it reacts without an extra click.
-    try {
-      frame.focus();
-      frame.contentWindow?.focus();
-    } catch (error) {
-      /* focus is best effort */
-    }
+    focusGameFrame();
   });
   frame.src = url;
+  updateGameSize();
+}
+
+// Hand keyboard focus to the game so it reacts without an extra click.
+function focusGameFrame() {
+  const frame = gamePanel.querySelector("iframe");
+  if (!frame) {
+    return;
+  }
+  try {
+    frame.focus();
+    frame.contentWindow?.focus();
+  } catch (error) {
+    /* focus is best effort */
+  }
+}
+
+// ---- Game size and full screen ----
+// The game has a base size of 640x360 and is shown at a whole multiple of it (see gamesize.js).
+const DIALOG_MARGIN = 16; // space the dialog keeps from the viewport edge
+
+function gameShell() {
+  return gamePanel.querySelector(".game-shell");
+}
+
+function isGameFullscreen() {
+  const shell = gameShell();
+  return Boolean(shell) && document.fullscreenElement === shell;
+}
+
+function setGamePanelHidden(hidden) {
+  gamePanel.hidden = hidden;
+  gameToolbar.hidden = hidden || !document.fullscreenEnabled;
+}
+
+function setGameVars(element, size) {
+  element.style.setProperty("--game-w", `${size.cssW.toFixed(3)}px`);
+  element.style.setProperty("--game-h", `${size.cssH.toFixed(3)}px`);
+}
+
+// Height of everything in the dialog except the game (or the unlocked image).
+function dialogChromeHeight(main) {
+  const bodyStyle = getComputedStyle(modalBody);
+  const gap = parseFloat(bodyStyle.rowGap) || 0;
+  let total = modalHead.offsetHeight + parseFloat(bodyStyle.paddingTop) + parseFloat(bodyStyle.paddingBottom);
+  let visible = 0;
+  for (const child of modalBody.children) {
+    if (child === main) {
+      visible += 1;
+    } else if (child.getClientRects().length > 0 && getComputedStyle(child).position !== "absolute") {
+      const style = getComputedStyle(child);
+      total += child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+      visible += 1;
+    }
+  }
+  return total + gap * Math.max(visible - 1, 0);
+}
+
+function updateGameSize() {
+  const dpr = window.devicePixelRatio || 1;
+  if (isGameFullscreen()) {
+    setGameVars(gameShell(), GameSize.pickGameScale(window.innerWidth, window.innerHeight, dpr));
+    return;
+  }
+  gameShell()?.style.removeProperty("--game-w");
+  gameShell()?.style.removeProperty("--game-h");
+  if (!modal.open) {
+    return;
+  }
+  const bodyStyle = getComputedStyle(modalBody);
+  const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight);
+  const main = gamePanel.hidden ? dayImage : gamePanel;
+  const availW = window.innerWidth - DIALOG_MARGIN - padX;
+  const availH = window.innerHeight - DIALOG_MARGIN - dialogChromeHeight(main);
+  const size = GameSize.pickGameScale(availW, availH, dpr);
+  setGameVars(modal, size);
+  modal.style.setProperty("--dialog-w", `${(size.cssW + padX).toFixed(3)}px`);
+}
+
+async function toggleGameFullscreen() {
+  const shell = gameShell();
+  if (!shell || !document.fullscreenEnabled) {
+    return;
+  }
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await shell.requestFullscreen({ navigationUI: "hide" });
+    }
+  } catch (error) {
+    console.warn("Full screen request failed.", error);
+  }
+}
+
+function syncFullscreenButton() {
+  const on = isGameFullscreen();
+  fullscreenButton.setAttribute("aria-pressed", String(on));
+  fullscreenButton.textContent = on ? "Zavřít celou obrazovku" : "Celá obrazovka";
+}
+
+function setupGameSizing() {
+  gameToolbar.hidden = true;
+  if (!document.fullscreenEnabled) {
+    fullscreenButton.hidden = true; // e.g. iPhone Safari: no Fullscreen API for elements
+  }
+  fullscreenButton.addEventListener("click", toggleGameFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    syncFullscreenButton();
+    updateGameSize();
+    focusGameFrame(); // after either direction the keyboard must reach the game again
+  });
+  window.addEventListener("resize", updateGameSize);
+  window.visualViewport?.addEventListener("resize", updateGameSize);
+  // Browser zoom or moving the window to another screen changes devicePixelRatio.
+  const watchDpr = () => {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    query.addEventListener(
+      "change",
+      () => {
+        updateGameSize();
+        watchDpr();
+      },
+      { once: true },
+    );
+  };
+  watchDpr();
 }
 
 function teardownGame() {
+  if (isGameFullscreen()) {
+    document.exitFullscreen().catch(() => {});
+  }
   const frame = gamePanel.querySelector("iframe");
   if (frame) {
     // Navigate away first so the game page unloads even if removal is delayed.
