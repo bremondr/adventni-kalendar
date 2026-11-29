@@ -23,7 +23,7 @@
   const SNAP = 0.6;      // a drop within this many cells of the right place snaps
 
   function mountPuzzle(container, options) {
-    const opts = Object.assign({ boards: 4, cols: 3, rows: 2, year: new Date().getFullYear(), ghost: 0.16 }, options);
+    const opts = Object.assign({ boards: 4, cols: 3, rows: 2, year: new Date().getFullYear() }, options);
     const perBoard = opts.cols * opts.rows;
     const total = opts.boards * perBoard;
     const storageKey = "puzzle-" + opts.year;
@@ -263,16 +263,6 @@
           ctx.fillStyle = colors.surface;
           roundRect(bd.x, bd.y, bd.w, bd.h, 6);
           ctx.fill();
-          // Faint ghost of the whole picture (pieces joined) as a placement aid.
-          ctx.save();
-          roundRect(bd.x, bd.y, bd.w, bd.h, 6);
-          ctx.clip();
-          ctx.globalAlpha = opts.ghost;
-          for (let i = 0; i < perBoard; i++) {
-            const it = items.get(b * perBoard + i + 1), r = cellRect(b, i);
-            ctx.drawImage(it.img, r.x, r.y, r.w + 0.5, r.h + 0.5);
-          }
-          ctx.restore();
           for (let i = 0; i < perBoard; i++) {
             const r = cellRect(b, i);
             ctx.strokeStyle = colors.line;
