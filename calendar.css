@@ -249,12 +249,6 @@ h1 {
   box-shadow: 0 0 35px rgba(var(--accent-rgb), 0.25);
 }
 
-.grid.grid--complete {
-  gap: 0;
-  width: min(calc(100vw - 16px), clamp(480px, (100vh - 140px) * 1.5, 1600px));
-  margin: clamp(8px, 1vh, 18px) auto;
-}
-
 .door {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -313,20 +307,8 @@ h1 {
   transform: none;
 }
 
-.grid.grid--complete .door {
-  border-radius: 0;
-  border: 0;
-  background: none;
-  transform: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.grid.grid--complete .door:hover {
-  transform: none;
-  box-shadow: none;
-}
-
+/* Once every day is unlocked the previews show at full strength and the numbers fade out; the grid
+   keeps the layout of the locked state (gaps, rounded doors) because the images are puzzle pieces. */
 .grid.grid--complete .door__preview {
   opacity: 1;
 }
