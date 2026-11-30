@@ -711,6 +711,56 @@ footer {
   will-change: transform;
 }
 
+.postavicka-z {
+  position: absolute;
+  font: 700 16px/1 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--accent-light);
+  text-shadow: 0 1px 0 var(--accent-shadow);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.postavicka-z.on {
+  animation: z-float 2.6s ease-in-out infinite;
+}
+
+@keyframes z-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -22px) scale(1.2);
+  }
+}
+
+.snowman {
+  position: absolute;
+  display: none;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+
+.snowman--pop {
+  animation: snowman-pop 0.45s ease-out;
+}
+
+@keyframes snowman-pop {
+  0% {
+    transform: scale(0.75, 0.6);
+  }
+  60% {
+    transform: scale(1.08, 1.1);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
 .postavicka--modra {
   background-image: url("../../assets/postavicka-modra.png");
 }
