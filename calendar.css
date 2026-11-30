@@ -540,21 +540,6 @@ footer {
   text-decoration: underline;
 }
 
-.footer-robot {
-  position: absolute;
-  bottom: 20px;
-  left: 24px;
-  /* sprite sheet of 9 frames (12x20 px each), drawn 4x */
-  --fw: 48px;
-  width: var(--fw);
-  height: 80px;
-  background: url("../../assets/postavicka-modra.png") 0 0 / calc(var(--fw) * 9) 80px no-repeat;
-  background-position-x: calc(var(--fw) * var(--frame, 4) * -1);
-  image-rendering: pixelated;
-  transform: translate3d(0, 0, 0);
-  z-index: 2;
-}
-
 .footer-hint {
   font-size: 11px;
   color: rgba(234, 242, 255, 0.65);
@@ -570,14 +555,83 @@ footer {
   background-size: 320px auto;
   pointer-events: none;
   z-index: 20;
-  opacity: 0.9;
-  mix-blend-mode: multiply;
-  transition: mix-blend-mode 0.2s ease, opacity 0.2s ease;
+  /* lit (default): bright with a warm glow; the same filter functions in both states so it fades smoothly */
+  opacity: 1;
+  filter: grayscale(0) brightness(1) drop-shadow(0 0 6px rgba(255, 214, 102, 0.75));
+  transition: opacity 0.4s ease, filter 0.4s ease;
 }
 
-.lights.lights-on {
-  mix-blend-mode: normal;
-  opacity: 1;
+/* switched off (the red character): grey, dim, no glow */
+.lights.lights-off {
+  opacity: 0.7;
+  filter: grayscale(1) brightness(0.45) drop-shadow(0 0 0 rgba(255, 214, 102, 0));
+}
+
+/* short confirmation flicker when a character switches them */
+.lights.lights-flash {
+  animation: lights-flash-on 0.8s steps(1, end);
+}
+
+.lights.lights-off.lights-flash {
+  animation-name: lights-flash-off;
+}
+
+@keyframes lights-flash-on {
+  0% { opacity: 0.25; }
+  20% { opacity: 1; filter: grayscale(0) brightness(1.6) drop-shadow(0 0 10px rgba(255, 214, 102, 0.9)); }
+  40% { opacity: 0.3; }
+  60% { opacity: 1; filter: grayscale(0) brightness(1.4) drop-shadow(0 0 10px rgba(255, 214, 102, 0.9)); }
+  80% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+@keyframes lights-flash-off {
+  0% { opacity: 1; filter: grayscale(0) brightness(1.6) drop-shadow(0 0 10px rgba(255, 214, 102, 0.9)); }
+  25% { opacity: 0.3; }
+  50% { opacity: 1; filter: grayscale(0) brightness(1.2) drop-shadow(0 0 8px rgba(255, 214, 102, 0.8)); }
+  75% { opacity: 0.4; }
+  100% { opacity: 0.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights.lights-flash,
+  .lights.lights-off.lights-flash {
+    animation: none;
+  }
+}
+
+/* The two characters (postavicky.js): a click-through layer over the page, below dialogs */
+.postavicky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+  /* --fw: width of one 12x20 px sprite frame (integer zoom: 4x, 3x, 2x), --feet: how far above the bottom of the strip the feet stand */
+  --fw: 48px;
+  --feet: 20px;
+}
+
+.postavicka {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fw);
+  height: calc(var(--fw) * 20 / 12);
+  background-repeat: no-repeat;
+  background-size: calc(var(--fw) * 9) 100%;
+  background-position-x: calc(var(--fw) * var(--frame, 4) * -1);
+  image-rendering: pixelated;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.postavicka--modra {
+  background-image: url("../../assets/postavicka-modra.png");
+}
+
+.postavicka--cervena {
+  background-image: url("../../assets/postavicka-cervena.png");
 }
 
 @media (max-width: 1900px), (max-height: 1000px) {
@@ -610,13 +664,44 @@ footer {
     bottom: 36px;
   }
 
-  .footer-robot {
+  .postavicky {
     --fw: 36px;
-    height: 60px;
-    background-size: calc(var(--fw) * 9) 60px;
-    bottom: 12px;
+    --feet: 12px;
   }
 
+}
+
+/* Very small windows: smaller characters still, so the wall is high enough to climb */
+@media (max-height: 460px), (max-width: 420px) {
+  .postavicky {
+    --fw: 24px;
+    --feet: 8px;
+  }
+}
+
+/* Touch devices have no keyboard for the characters: hide them and show the footer text as plain centred text */
+@media (hover: none) and (pointer: coarse) {
+  .postavicky {
+    display: none;
+  }
+
+  .footer-track {
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+
+  .footer-track::before {
+    display: none;
+  }
+
+  .footer-text {
+    position: static;
+    display: block;
+    white-space: normal;
+    text-align: center;
+    padding: 0 16px;
+  }
 }
 
 /* On phones the string of lights would overlap the title, so push the page down */

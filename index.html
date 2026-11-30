@@ -27,7 +27,7 @@
 </head>
 <body>
   <!-- Festive decorations -->
-  <div class="lights" aria-hidden="true"></div>
+  <div class="lights lights-on" aria-hidden="true"></div>
   <!-- Lightweight snow overlay; flakes are injected via JS for ambience -->
   <div class="snow" aria-hidden="true" id="snow"></div>
 
@@ -80,18 +80,24 @@
     </div>
   </dialog>
 
+  <!-- Easter egg: two little characters, see postavicky.js. Decoration only, click-through. -->
+  <div class="postavicky" id="postavicky" aria-hidden="true">
+    <span class="postavicka postavicka--modra"></span>
+    <span class="postavicka postavicka--cervena"></span>
+  </div>
+
   <footer>
     <div class="footer-track" id="footerTrack">
       <span class="footer-text" id="footerText">
         Kalendář pro tebe připravili Ondra a Honza z <a href="/" class="footer-link">Grafit.games</a>
       </span>
-      <span class="footer-robot" id="footerRobot" role="img" aria-label="postavička" tabindex="-1"></span>
     </div>
   </footer>
 
   <script src="themes.js" defer></script>
   <script src="puzzle.js" defer></script>
   <script src="gamesize.js" defer></script>
+  <script src="postavicky.js" defer></script>
   <script src="calendar.js" defer></script>
   <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 </body>

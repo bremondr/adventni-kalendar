@@ -139,6 +139,19 @@ Procedural SVG plus the Web Animations API, no libraries, no images, no sound (a
 - Each story is a function `play(T)` in `SCENES` (`okno.js`); `T(name, [[seconds, {css}, easing], ...])` animates the
   element `data-n="name"`; `D` is the length. Keep animated elements few and use `transform`/`opacity`.
 
+## Footer easter egg (`postavicky.js`)
+
+Two characters live in the fixed, click-through, `aria-hidden` layer `#postavicky` (`calendar.css`, sprite sheets
+`assets/postavicka-modra.png` and `postavicka-cervena.png` of the website, 9 frames of 12x20 px). The file is self-contained and
+copied by `tools/build.py` (`FILES`); `calendar.js` knows nothing about it. Blue (arrows, Space) switches the string lights on at
+the top of a wall, red (W A S D) switches them off; on the strip in the footer both push `#footerText`. Keep these rules:
+
+- keys are ignored while an input is focused, a `<dialog>` is open (the game runs in an iframe there) or focus is inside
+  `#puzzlePanel`; `preventDefault` only on keys they really use (Up/Down only while the blue one hangs on a wall);
+- one `requestAnimationFrame` loop that sleeps when nothing moves and when the tab is hidden; physics is fixed at 60 Hz;
+- the layer is hidden on touch-only devices (`hover: none` and `pointer: coarse`), and the light flicker is off under
+  `prefers-reduced-motion`.
+
 ## Placeholders
 
 While the real content does not exist, stand-ins keep the calendar testable end to end:
