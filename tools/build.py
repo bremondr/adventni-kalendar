@@ -36,7 +36,7 @@ import unlock  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 YEAR = str(unlock.YEAR)
-FILES = ["index.html", "calendar.css", "calendar.js", "themes.js", "weather.js", "gamesize.js", "postavicky.js", "puzzle.js", "puzzle.css"]
+FILES = ["index.html", "calendar.css", "calendar.js", "themes.js", "analytics.js", "weather.js", "gamesize.js", "postavicky.js", "puzzle.js", "puzzle.css"]
 # games/<day>/ is copied as a whole, whatever the files are (html, js, wasm, pck, png, *.worklet.js ...).
 DIRS = ["games", "images", "messages", "okno"]
 # Standalone demo pages, copied only with --with-demo (staging), never to the live site.
