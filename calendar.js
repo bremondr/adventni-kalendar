@@ -186,6 +186,8 @@ async function showImageForPassword(password, day) {
   dayImage.alt = `Obrazek pro den ${day}`;
   dayImage.hidden = false;
   dayImage.removeAttribute("aria-hidden");
+  // Hiding the panel is not enough: the game would keep running (and playing sound) behind the picture.
+  teardownGame();
   setGamePanelHidden(true);
   replayGameLink.hidden = false;
   updateGameSize();
