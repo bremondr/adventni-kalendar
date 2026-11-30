@@ -52,3 +52,16 @@ stránku znovu (`--screenshot`, okno 1200×1800, `--force-device-scale-factor=2`
 `poster/logo-grafit.png` je logo z `grafit-games-web/assets/logos/`.
 
 Obsah plakátu (texty, datum a místo akce) je natvrdo v `poster/build.py`.
+
+## DEMO leták (`flyer/`)
+
+Zkušební tisk s QR na **staging** (`qr/okno-staging.*`), výrazně označený červeným razítkem „DEMO – staging, není ostrá verze“
+a popiskem „QR vede na zkušební verzi“. Obsah jako plakát, kratší. Není to ostrý materiál, nerozdávat jako finální.
+
+```powershell
+python promo/flyer/build.py      # A5 + A4 -> promo/flyer/out/ (používá pomocné funkce z poster/build.py)
+```
+
+Výstup: `letak-demo-a5.pdf`, `letak-demo-a4.pdf` (ze stejného zdroje `flyer/flyer.html`, spadávka 3 mm, ořezové značky,
+text min. 5 mm od ořezu; stránka PDF = formát + 10 mm kolem) a `nahled-demo.png`. Platí to samé co u plakátu:
+QR z tisku otestuj telefonem. Scéna a logo se berou z `poster/`.

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>DEMO leták: Adventní kalendář Grafit.games 2026</title>
+<!--PAGE-->
+<style>
+/* Same system as ../poster/poster.html: --u = 1 % of the trim width, so A5 and A4 share one source. */
+:root {
+  --bg: #0b1226; --text: #fff7e0; --accent: #f6c453; --red: #d1342f;
+  --w1: #e8943a; --w2: #bfe3ff; --w3: #a8f0ff; --w4: #f6c453;
+  --bleed: 3mm; --safe: 5mm; --slug: 10mm;
+  --u: calc(var(--trim-w) / 100);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { width: calc(var(--trim-w) + 2 * var(--slug)); height: calc(var(--trim-h) + 2 * var(--slug)); position: relative; overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--text);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bleed { position: absolute; left: calc(var(--slug) - var(--bleed)); top: calc(var(--slug) - var(--bleed));
+  width: calc(var(--trim-w) + 2 * var(--bleed)); height: calc(var(--trim-h) + 2 * var(--bleed)); overflow: hidden;
+  background: radial-gradient(120% 60% at 15% 100%, #2a3a7a55, transparent 70%), radial-gradient(90% 50% at 90% 95%, #7a5a1c55, transparent 70%), var(--bg); }
+.trim { position: absolute; left: var(--bleed); top: var(--bleed); width: var(--trim-w); height: var(--trim-h); }
+.safe { position: absolute; inset: var(--safe); }
+.mark { position: absolute; background: #000; }
+.mark.h { height: .25pt; width: 6mm; } .mark.v { width: .25pt; height: 6mm; }
+.lightsvg { position: absolute; left: 0; top: 0; width: 100%; }
+.abs { position: absolute; }
+
+h1 { position: absolute; left: 0; right: 0; top: calc(var(--u) * 7); text-align: center; font-size: calc(var(--u) * 8.4); font-weight: 800; line-height: 1.02; letter-spacing: -.01em; }
+h1 small { display: block; font-size: .8em; color: var(--accent); }
+.lead { position: absolute; left: calc(var(--u) * 8); right: calc(var(--u) * 8); top: calc(var(--u) * 27); text-align: center; font-size: calc(var(--u) * 3.7); font-weight: 500; line-height: 1.28; }
+.scene { position: absolute; left: 0; top: calc(var(--u) * 39); width: 100%; height: calc(var(--u) * 42);
+  background: url("../../poster/scena.png") center calc(var(--u) * -24) / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 85%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 12%, #000 85%, transparent 100%); }
+/* DEMO stamp: red, rotated, over the scene; also a red tape across the top-right corner */
+.stamp { position: absolute; left: calc(var(--u) * 15); width: calc(var(--u) * 70); top: calc(var(--u) * 54); transform: rotate(-7deg);
+  background: var(--red); color: #fff; text-align: center; padding: calc(var(--u) * 1.6) calc(var(--u) * 2);
+  border: calc(var(--u) * .7) solid #fff; border-radius: calc(var(--u) * 1.2); box-shadow: 0 0 0 calc(var(--u) * .6) var(--red), 0 calc(var(--u) * 1.2) calc(var(--u) * 4) #0008; }
+.stamp b { display: block; font-size: calc(var(--u) * 11); line-height: 1; font-weight: 900; letter-spacing: .06em; }
+.stamp span { display: block; font-size: calc(var(--u) * 3.5); font-weight: 800; line-height: 1.15; margin-top: calc(var(--u) * .6); }
+.qrcard { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 83); width: calc(var(--u) * 34); background: #fff; line-height: 0; border-radius: calc(var(--u) * 1.2); overflow: hidden; box-shadow: 0 0 calc(var(--u) * 5) #f6c45355; }
+.qrcard img { width: 100%; display: block; }
+.cta { position: absolute; left: calc(var(--u) * 47); width: calc(var(--u) * 46); top: calc(var(--u) * 83); font-size: calc(var(--u) * 6.3); font-weight: 800; line-height: 1.08; color: var(--accent); }
+.note { position: absolute; left: calc(var(--u) * 47); width: calc(var(--u) * 46); top: calc(var(--u) * 106); font-size: calc(var(--u) * 3.3); font-weight: 800; line-height: 1.2; color: #fff; background: var(--red); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * .8); }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: calc(var(--u) * 3); border-top: calc(var(--u) * .25) solid #f6c45388; padding-top: calc(var(--u) * 2); }
+.event { font-weight: 600; line-height: 1.25; font-size: calc(var(--u) * 3.1); white-space: nowrap; }
+.event b { color: var(--accent); font-weight: 800; }
+.foot .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * .8); }
+.logo { filter: invert(1); mix-blend-mode: screen; height: calc(var(--u) * 7.5); }
+.url { font-weight: 800; color: var(--accent); font-size: calc(var(--u) * 3.4); line-height: 1; }
+</style>
+</head>
+<body>
+<div class="bleed">
+ <div class="trim">
+  <!--BODY-->
+ </div>
+</div>
+<!--MARKS-->
+</body>
+</html>
