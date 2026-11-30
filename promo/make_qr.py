@@ -15,6 +15,9 @@ import segno
 
 TARGETS = {
     "okno-produkce": "https://grafit.games/calendar/2026/okno/",
+    # What the poster carries: the same page, with the source in the link so Simple Analytics can tell
+    # visits from paper from all others (it shows utm_source as the referrer "plakat").
+    "okno-plakat": "https://grafit.games/calendar/2026/okno/?utm_source=plakat",
     "okno-staging": "https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/",
 }
 ERROR = "q"        # 25 % recoverable; the codes are small, so the extra robustness is cheap

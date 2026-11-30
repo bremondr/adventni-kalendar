@@ -6,14 +6,16 @@ Nic z `promo/` se nenasazuje na web (`tools/build.py` ho nekopíruje). Cíl vše
 
 | Co | Adresa |
 |---|---|
-| ostrá (na plakát) | <https://grafit.games/calendar/2026/okno/> |
+| ostrá | <https://grafit.games/calendar/2026/okno/> |
+| na plakát | <https://grafit.games/calendar/2026/okno/?utm_source=plakat> (stejná stránka, jen se jménem zdroje, aby Simple Analytics rozlišil návštěvy z papíru; v dashboardu je jako zdroj `plakat`) |
 | staging (zkoušení) | <https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/> |
 
 Tlačítko na konci příběhu vede na `/calendar/` (grafit.games) nebo `../` (jinde); viz README v kořeni, kapitola Okno.
 
 ## QR kódy (`qr/`)
 
-`okno-produkce.{svg,png}` a `okno-staging.{svg,png}`: korekce chyb Q, tichá zóna 4 moduly (je součástí obrázku),
+`okno-plakat.{svg,png}` (QR na plakáty, s `?utm_source=plakat`, verze 5, 37 modulů), `okno-produkce.{svg,png}` (bez parametru, verze 4)
+a `okno-staging.{svg,png}`: korekce chyb Q, tichá zóna 4 moduly (je součástí obrázku),
 černá na bílé, bez loga, PNG 2009×2009 px. **Na tisk používej SVG** (vektor, ostré v libovolné velikosti).
 
 Obnova po změně adresy: uprav `TARGETS` v `make_qr.py` a spusť
