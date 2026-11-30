@@ -42,8 +42,8 @@ problems = []
 
 
 def local_target(site: Path, source: Path, ref: str):
-    if ref.startswith(("data:", "http:", "https:", "//", "mailto:", "javascript:")):
-        return None
+    if ref.startswith(("data:", "http:", "https:", "//", "mailto:", "javascript:", "#", "%23")):
+        return None  # fragment-only refs also come from SVG filters nested inside a data: URI
     path = unquote(urlparse(ref).path)
     if not path:
         return None
