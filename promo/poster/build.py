@@ -39,7 +39,7 @@ FOOT = """<div class="foot">
   <div class="r"><img class="logo" src="../logo-grafit.png" alt="graFIT.games"><span class="url">grafit.games/calendar</span></div>
 </div>"""
 LEAD = "Každý den od 1. prosince jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále."
-QR = '<div class="qrcard"><img src="../../qr/okno-produkce.png" alt="QR kód na animaci okna"></div>'
+QR = '<div class="qrcard"><img src="../../qr/okno-plakat.png" alt="QR kód na animaci okna"></div>'
 BODY = {
     "A": f"""<div class="scene"></div>
   <h1>Adventní kalendář<small>Grafit.games 2026</small></h1>
