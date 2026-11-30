@@ -125,7 +125,7 @@ const Weather = (() => {
       bins[center] = (bins[center - 1] + bins[center] + bins[center + 1]) / 3;
       landed.push({
         x: leaf.x,
-        y: env.height - groundHeight(leaf.x) + leaf.size * 0.3,
+        y: env.floorY - groundHeight(leaf.x) + leaf.size * 0.3,
         size: leaf.size * 0.8,
         angle: rand(-1.4, 1.4) + Math.PI / 2,
         color: leaf.color,
@@ -146,7 +146,7 @@ const Weather = (() => {
         const x = rand(0, env.width);
         landed.push({
           x,
-          y: env.height - groundHeight(x) + rand(-2, 8),
+          y: env.floorY - groundHeight(x) + rand(-2, 8),
           size: rand(6, 12),
           angle: rand(0, 6.28),
           color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
@@ -160,10 +160,11 @@ const Weather = (() => {
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(0, env.height);
-      for (let i = 0; i < bins.length; i++) ctx.lineTo(i * binWidth, env.height - bins[i]);
+      ctx.lineTo(0, env.floorY - bins[0]);
+      for (let i = 0; i < bins.length; i++) ctx.lineTo(i * binWidth, env.floorY - bins[i]);
       ctx.lineTo(env.width, env.height);
       ctx.closePath();
-      const g = ctx.createLinearGradient(0, env.height - maxH, 0, env.height);
+      const g = ctx.createLinearGradient(0, env.floorY - maxH, 0, env.floorY);
       g.addColorStop(0, "rgba(168,86,30,0.95)");
       g.addColorStop(1, "rgba(70,34,14,0.97)");
       ctx.fillStyle = g;
@@ -213,7 +214,7 @@ const Weather = (() => {
           l.flip += l.flipSpeed * dt;
           if (l.x < -30) l.x = env.width + 30;
           if (l.x > env.width + 30) l.x = -30;
-          if (l.y + l.size * 0.5 >= env.height - groundHeight(l.x)) {
+          if (l.y + l.size * 0.5 >= env.floorY - groundHeight(l.x)) {
             addLeaf(l);
             spawn(l, false);
           } else if (l.y > env.height + 30) {
@@ -420,13 +421,14 @@ const Weather = (() => {
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(0, env.height);
+      ctx.lineTo(0, env.floorY - bins[0]);
       for (let i = 0; i < bins.length; i++) {
-        ctx.lineTo(i * binWidth, env.height - bins[i]);
+        ctx.lineTo(i * binWidth, env.floorY - bins[i]);
       }
       ctx.lineTo(env.width, env.height);
       ctx.closePath();
-      const fadeTop = Math.max(env.height - maxSnow - 20, env.height - 220);
-      const gradient = ctx.createLinearGradient(0, env.height, 0, fadeTop);
+      const fadeTop = Math.max(env.floorY - maxSnow - 20, env.floorY - 220);
+      const gradient = ctx.createLinearGradient(0, env.floorY, 0, fadeTop);
       gradient.addColorStop(0, "rgba(255,255,255,0.95)");
       gradient.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = gradient;
@@ -523,7 +525,7 @@ const Weather = (() => {
           flake.angle += flake.spin * dt;
           if (flake.x < -20) flake.x = env.width + 20;
           if (flake.x > env.width + 20) flake.x = -20;
-          const groundY = env.height - groundHeight(flake.x);
+          const groundY = env.floorY - groundHeight(flake.x);
           if (flake.y + flake.r >= groundY) {
             addSnow(flake.x, flake.r * 4);
             resetFlake(flake);
@@ -716,7 +718,7 @@ const Weather = (() => {
       return () => cleanups.forEach((fn) => fn());
     }
 
-    const env = { width: 0, height: 0, dpr: 1 };
+    const env = { width: 0, height: 0, floorY: 0, dpr: 1 };
     const scenes = build(env, day);
     let running = true;
     let raf = null;
@@ -727,6 +729,10 @@ const Weather = (() => {
       env.dpr = Math.min(window.devicePixelRatio || 1, 2);
       env.width = window.innerWidth;
       env.height = window.innerHeight;
+      // the piles of leaves and snow lie on the path of the footer (calendar.css), not below it
+      const track = document.getElementById("footerTrack");
+      const pathShown = track && getComputedStyle(track, "::before").display !== "none";
+      env.floorY = env.height - (pathShown ? 34 : 0);
       canvas.width = Math.floor(env.width * env.dpr);
       canvas.height = Math.floor(env.height * env.dpr);
       canvas.style.width = env.width + "px";
