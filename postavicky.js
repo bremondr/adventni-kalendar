@@ -43,6 +43,13 @@
   const LIGHTS_BOTTOM = 55; // the strand in XMasLights.png: 22 of 64 rows at 320 px / 128 px = 2.5x
   const ACTION_COOLDOWN = 1100; // ms between two switches by the same character
   const WALK_CYCLE = [0, 1, 2, 1];
+  const WORK_CYCLE = [0, 1, 2, 1]; // arms up: patting snow
+  const TIRED_AFTER = 10000; // ms without a key: the character nods off
+  const SLEEP_AFTER = 18000; // ms without a key: it lies down and sleeps
+  const BUILD_AFTER = 6000; // week 3: ms of quiet before the two start building the snowman
+  const BUILD_PAUSE = 2500; // ms between two stages of the snowman
+  const WORK_MS = 4500; // ms one stage takes
+  const SNOWMAN_STAGES = 4;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -92,6 +99,10 @@
     nextAction: 0,
     lastTransform: "",
     lastFrame: -1,
+    rest: 0, // 0 awake, 1 tired (nodding), 2 asleep (lying down)
+    idleSince: performance.now(),
+    auto: null, // {phase: "walk" | "work", targetX, faceDir, lead, until}: building the snowman on its own
+    z: null,
   }));
   if (chars.some((c) => !c.el)) {
     return;
@@ -101,6 +112,8 @@
   let lastTime = 0;
   let acc = 0;
   let blocked = false;
+  let lastBuildEnd = 0;
+  const snowman = { el: null, ctx: null, active: false, stage: 0, drawn: -1, x: 0 };
 
   // ---------- environment ----------
 
@@ -137,6 +150,7 @@
       c.facing = left ? 1 : -1;
     });
     window.addEventListener("keydown", onKeyDown);
+    setInterval(housekeeping, 1000);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", releaseAll);
     window.addEventListener("resize", onResize);
@@ -169,6 +183,204 @@
         raf = 0;
       }
     } else {
+      wake();
+    }
+  }
+
+  // ---------- resting, sleeping and the snowman ----------
+
+  // Any key: everybody wakes up and the building stops.
+  function noteActivity() {
+    const now = performance.now();
+    chars.forEach((c) => {
+      c.rest = 0;
+      c.idleSince = now;
+      c.auto = null;
+    });
+  }
+
+  function placeZ(c, x, y) {
+    if (!c.z) {
+      c.z = document.createElement("span");
+      c.z.className = "postavicka-z";
+      c.z.textContent = "z Z";
+      layer.appendChild(c.z);
+    }
+    c.z.style.left = `${Math.round(x)}px`;
+    c.z.style.top = `${Math.round(y)}px`;
+    c.z.classList.add("on");
+  }
+
+  function stepAuto(c) {
+    const a = c.auto;
+    const now = performance.now();
+    c.h = 0;
+    c.vy = 0;
+    c.grounded = true;
+    c.onText = false;
+    if (a.phase === "walk") {
+      const dx = a.targetX - (c.x + c.fw / 2);
+      const speed = 1.8;
+      if (Math.abs(dx) <= speed) {
+        c.x += dx;
+        c.vx = 0;
+        c.facing = a.faceDir;
+        a.phase = "work";
+        a.until = now + WORK_MS;
+      } else {
+        c.vx = Math.sign(dx) * speed;
+        c.x += c.vx;
+        c.facing = c.vx > 0 ? 1 : -1;
+        c.phase += Math.abs(c.vx);
+      }
+    } else {
+      c.vx = 0;
+      c.phase += 1;
+      if (now >= a.until) {
+        c.auto = null;
+        c.idleSince = now;
+        if (a.lead) {
+          snowman.stage = Math.min(snowman.stage + 1, SNOWMAN_STAGES);
+          lastBuildEnd = now;
+        }
+      }
+    }
+  }
+
+  function snowmanPixel() {
+    return (chars[0].fw || 48) / 12;
+  }
+
+  // The snowman in week 3 (a finished one stays in week 4). Pixel art on a small canvas, drawn stage by stage.
+  function drawSnowman() {
+    const W = 15;
+    const H = 26;
+    if (!snowman.el) {
+      snowman.el = document.createElement("canvas");
+      snowman.el.className = "snowman";
+      snowman.el.width = W;
+      snowman.el.height = H;
+      snowman.el.setAttribute("aria-hidden", "true");
+      layer.appendChild(snowman.el);
+      snowman.ctx = snowman.el.getContext("2d");
+    }
+    const g = snowman.ctx;
+    g.clearRect(0, 0, W, H);
+    const disc = (cx, cy, r, fill) => {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+          if (d <= r + 1) {
+            g.fillStyle = d > r ? "#1b2630" : fill(x + 0.5 - cx, y + 0.5 - cy, r);
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    };
+    const snow = (dx, dy, r) => (dx + dy > r * 0.7 ? "#b6d2e6" : "#f4fbff");
+    const stage = snowman.stage;
+    if (stage >= 1) disc(7.5, 20.5, 5, snow);
+    if (stage >= 2) disc(7.5, 13.5, 3.8, snow);
+    if (stage >= 3) disc(7.5, 8, 3, snow);
+    if (stage >= 4) {
+      g.fillStyle = "#1b2630"; // coal eyes
+      g.fillRect(6, 7, 1, 1);
+      g.fillRect(9, 7, 1, 1);
+      g.fillStyle = "#f08a24"; // carrot
+      g.fillRect(8, 8, 3, 1);
+      g.fillStyle = "#e0463c"; // scarf in the colours of the two characters
+      g.fillRect(5, 10, 3, 1);
+      g.fillStyle = "#4f8fdc";
+      g.fillRect(8, 10, 3, 1);
+      g.fillStyle = "#e0463c";
+      g.fillRect(10, 11, 1, 2);
+      g.fillStyle = "#1b2630"; // hat
+      g.fillRect(5, 4, 6, 1);
+      g.fillRect(6, 1, 4, 3);
+    }
+  }
+
+  function initialSnowmanStage() {
+    const day = typeof resolvePageDay === "function" ? resolvePageDay() : 13;
+    return clamp(Math.floor((day - 13) / 2), 0, 2); // days 13-14 nothing yet, 15-16 a ball, 17-18 two
+  }
+
+  function syncSnowman() {
+    const theme = document.documentElement.dataset.theme;
+    const active = theme === "theme-3" || theme === "theme-4";
+    if (active !== snowman.active) {
+      snowman.active = active;
+      if (active) {
+        snowman.stage = theme === "theme-4" ? SNOWMAN_STAGES : initialSnowmanStage();
+        snowman.drawn = -1;
+      }
+    }
+    if (!active) {
+      if (snowman.el) snowman.el.style.display = "none";
+      return;
+    }
+    snowman.x = Math.round(env.width * 0.72);
+    if (snowman.drawn !== snowman.stage) {
+      const grew = snowman.drawn >= 0;
+      drawSnowman();
+      snowman.drawn = snowman.stage;
+      if (grew) {
+        snowman.el.classList.remove("snowman--pop");
+        void snowman.el.offsetWidth;
+        snowman.el.classList.add("snowman--pop");
+      }
+    }
+    if (!snowman.el) return;
+    const px = snowmanPixel();
+    snowman.el.style.display = snowman.stage > 0 ? "block" : "none";
+    snowman.el.style.width = `${15 * px}px`;
+    snowman.el.style.height = `${26 * px}px`;
+    snowman.el.style.left = `${Math.round(snowman.x - 7.5 * px)}px`;
+    snowman.el.style.top = `${Math.round(env.floor - 26 * px)}px`;
+  }
+
+  function startBuilding() {
+    const gap = 7.5 * snowmanPixel() + chars[0].fw / 2 + 6;
+    chars.forEach((c, i) => {
+      const side = i === 0 ? -1 : 1; // blue stands left of the snowman, red right
+      c.rest = 0;
+      c.auto = { phase: "walk", targetX: snowman.x + side * gap, faceDir: -side, lead: i === 0, until: 0 };
+    });
+    wake();
+  }
+
+  // Once a second: who is tired, who sleeps, is it time to build.
+  function housekeeping() {
+    if (document.hidden || blocked || anyKeyDown()) {
+      return;
+    }
+    const now = performance.now();
+    syncSnowman();
+    let changed = false;
+    chars.forEach((c) => {
+      if (c.wall || c.auto || !c.grounded || c.h > 0 || c.onText) {
+        return;
+      }
+      const idle = now - c.idleSince;
+      const rest = idle > SLEEP_AFTER ? 2 : idle > TIRED_AFTER ? 1 : 0;
+      if (rest !== c.rest) {
+        c.rest = rest;
+        changed = true;
+      }
+    });
+    const ready = chars.every((c) => !c.wall && !c.auto && c.grounded && c.h === 0 && !c.onText);
+    const wait = now - lastBuildEnd < 20000 ? BUILD_PAUSE : BUILD_AFTER;
+    if (
+      ready &&
+      snowman.active &&
+      snowman.stage < SNOWMAN_STAGES &&
+      now - lastBuildEnd > BUILD_PAUSE &&
+      chars.every((c) => now - c.idleSince > wait)
+    ) {
+      startBuilding();
+      return;
+    }
+    if (changed) {
       wake();
     }
   }
@@ -220,6 +432,7 @@
       return;
     }
     chars[mapped.index].ctl[mapped.control] = true;
+    noteActivity();
     // Only keys we really use; Up/Down keep scrolling the page until the blue one hangs on a wall.
     const scrolls = event.code === "ArrowUp" || event.code === "ArrowDown";
     if (!scrolls || chars[0].wall !== 0) {
@@ -270,6 +483,10 @@
   // ---------- physics ----------
 
   function stepChar(c) {
+    if (c.auto) {
+      stepAuto(c);
+      return;
+    }
     if (c.wall) {
       stepWall(c);
       return;
@@ -471,8 +688,14 @@
     if (!c.grounded) {
       return 7;
     }
+    if (c.auto && c.auto.phase === "work") {
+      return WORK_CYCLE[Math.floor(c.phase / 8) % 4];
+    }
     if (Math.abs(c.vx) > 0.1) {
       return WALK_CYCLE[Math.floor(c.phase / 8) % 4];
+    }
+    if (c.rest === 1) {
+      return Math.floor(performance.now() / 1200) % 2 ? 3 : 4; // nodding
     }
     return 4;
   }
@@ -492,10 +715,19 @@
         } else {
           rotation = up ? "rotate(-90deg)" : "rotate(-90deg) scaleX(-1)";
         }
+      } else if (c.rest === 2 && c.grounded && c.h === 0) {
+        // asleep: lying on its back, face up, head towards the side it looked away from
+        cx = clamp(c.x + c.fw / 2, c.fh / 2, Math.max(env.width - c.fh / 2, c.fh / 2));
+        cy = env.floor - c.fw / 2;
+        rotation = c.facing < 0 ? "rotate(90deg) scaleX(-1)" : "rotate(-90deg)";
+        placeZ(c, cx + (c.facing < 0 ? c.fh / 2 : -c.fh / 2), cy - c.fw);
       } else {
         cx = c.x + c.fw / 2;
         cy = env.floor - c.h - c.fh / 2;
         rotation = c.facing < 0 ? "scaleX(-1)" : "";
+      }
+      if (c.z && !(c.rest === 2 && c.grounded && c.h === 0 && !c.wall)) {
+        c.z.classList.remove("on");
       }
       const transform = `translate3d(${Math.round(cx - c.fw / 2)}px, ${Math.round(cy - c.fh / 2)}px, 0) ${rotation}`;
       if (transform !== c.lastTransform) {
@@ -509,13 +741,14 @@
       }
     });
     text.style.left = `${Math.round(textState.x)}px`;
+    syncSnowman();
   }
 
   function isBusy() {
     if (anyKeyDown() || Math.abs(textState.vx) > 0.01) {
       return true;
     }
-    return chars.some((c) => !c.wall && (c.vx !== 0 || c.vy !== 0 || !c.grounded));
+    return chars.some((c) => c.auto || c.rest === 1 || (!c.wall && (c.vx !== 0 || c.vy !== 0 || !c.grounded)));
   }
 
   function frame(time) {
