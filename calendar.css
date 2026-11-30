@@ -544,17 +544,15 @@ footer {
   position: absolute;
   bottom: 20px;
   left: 24px;
-  width: 80px;
+  /* sprite sheet of 9 frames (12x20 px each), drawn 4x */
+  --fw: 48px;
+  width: var(--fw);
   height: 80px;
-  background: url("../../assets/Robot.png") center/contain no-repeat;
-  image-rendering: optimizeQuality;
-  /* box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); */
+  background: url("../../assets/postavicka-modra.png") 0 0 / calc(var(--fw) * 9) 80px no-repeat;
+  background-position-x: calc(var(--fw) * var(--frame, 4) * -1);
+  image-rendering: pixelated;
   transform: translate3d(0, 0, 0);
   z-index: 2;
-}
-
-.footer-robot.robot-left {
-  background-image: url("../../assets/Robot2.png");
 }
 
 .footer-hint {
@@ -613,8 +611,9 @@ footer {
   }
 
   .footer-robot {
-    width: 64px;
-    height: 64px;
+    --fw: 36px;
+    height: 60px;
+    background-size: calc(var(--fw) * 9) 60px;
     bottom: 12px;
   }
 
