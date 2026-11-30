@@ -553,6 +553,16 @@ footer {
   box-shadow: 0 4px 12px rgba(5, 7, 15, 0.8) inset;
 }
 
+/* Week 2: the floor of the footer is a sheet of white ice (the little characters slide on it, see postavicky.js). */
+:root[data-theme="theme-2"] .footer-track::before {
+  bottom: -8px;
+  height: 46px;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0, rgba(226, 242, 255, 0.92) 6px, rgba(190, 220, 240, 0.9) 100%);
+  box-shadow: 0 -2px 14px rgba(200, 230, 255, 0.55);
+}
+
 .footer-text {
   position: absolute;
   left: 32px;
@@ -752,7 +762,7 @@ footer {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  z-index: 0;
+  z-index: -1; /* behind the page, so the opaque night sky of week 2 does not cover the header */
   display: block;
 }
 

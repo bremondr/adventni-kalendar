@@ -30,6 +30,9 @@
   const STEP = 1000 / 60; // physics runs at a fixed 60 Hz whatever the display refresh rate
   const ACCEL = 0.28;
   const FRICTION = 0.86;
+  // Week 2 (theme-2) has an ice floor: slow to get going, long to stop.
+  const ICE_ACCEL = 0.1;
+  const ICE_FRICTION = 0.982;
   const MAX_SPEED = 3.4;
   const GRAVITY = 0.3;
   const JUMP_FORCE = 5.5;
@@ -275,14 +278,16 @@
     if (c.block > 0) {
       c.block -= 1;
     }
+    const icy = document.documentElement.dataset.theme === "theme-2";
+    const accel = icy ? ICE_ACCEL : ACCEL;
     if (ctl.left) {
-      c.vx = Math.max(c.vx - ACCEL, -MAX_SPEED);
+      c.vx = Math.max(c.vx - accel, -MAX_SPEED);
     }
     if (ctl.right) {
-      c.vx = Math.min(c.vx + ACCEL, MAX_SPEED);
+      c.vx = Math.min(c.vx + accel, MAX_SPEED);
     }
     if (!ctl.left && !ctl.right) {
-      c.vx *= FRICTION;
+      c.vx *= icy ? ICE_FRICTION : FRICTION;
       if (Math.abs(c.vx) < 0.01) {
         c.vx = 0;
       }
