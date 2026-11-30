@@ -3,7 +3,7 @@
 const ORDER = [7, 22, 1, 14, 9, 18, 3, 24, 6, 13, 2, 17, 10, 5, 20, 11, 4, 16, 8, 21, 12, 19, 15, 23];
 const TOTAL_DAYS = ORDER.length;
 const ENFORCE_SERVER_DATE_LIMIT = false; // Flip to false for testing to keep every day clickable.
-const ENABLE_SNOW = false; // Snowfall and ground accumulation; switched off during the testing period.
+const ENABLE_WEATHER = true; // Weekly weather (weather.js): fog and leaves, frost, snow, snow and comet.
 const ENCRYPTED_DIR = "images";
 const FINAL_MESSAGE_URL = "messages/finale.json";
 // Storage keys carry the year because every year's calendar lives on the same origin (grafit.games)
@@ -55,7 +55,7 @@ let puzzleSolved = false;
 let finalMessagePayloadPromise = null;
 let storedFinalMessage = loadStoredFinalMessage();
 let attemptedFinalAutoReveal = false;
-let teardownSnowScene = null;
+let teardownWeather = null;
 
 function renderDoors() {
   grid.innerHTML = "";
@@ -250,286 +250,28 @@ function registerEvents() {
   }
 }
 
-function initSnow() {
+function initWeather() {
   const holder = document.getElementById("snow");
-  if (!holder || !ENABLE_SNOW) {
+  if (!holder || !ENABLE_WEATHER || typeof Weather === "undefined") {
     return;
   }
-  if (typeof teardownSnowScene === "function") {
-    teardownSnowScene();
-    teardownSnowScene = null;
+  if (typeof teardownWeather === "function") {
+    teardownWeather();
+    teardownWeather = null;
   }
-  teardownSnowScene = mountSnowScene(holder);
-}
-
-function mountSnowScene(holder) {
-  const canvas = document.createElement("canvas");
-  canvas.className = "snow-canvas";
-  canvas.setAttribute("aria-hidden", "true");
-  holder.innerHTML = "";
-  holder.appendChild(canvas);
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    return null;
-  }
-
-  const state = {
-    ctx,
-    canvas,
-    width: 0,
-    height: 0,
-    dpr: Math.min(window.devicePixelRatio || 1, 2),
-    flakes: [],
-    bins: [],
-    binWidth: 4,
-    last: performance.now(),
-    elapsed: 0,
-    raf: null,
-    running: true,
-  };
-
-  const targetFlakes = Math.min(500, 140 + (currentDay || 1) * 8);
-
-  function createFlake(x, y) {
-    return {
-      x,
-      y,
-      r: 0.8 + Math.random() * 2.4,
-      vy: 18 + Math.random() * 26,
-      swayAmp: 10 + Math.random() * 26,
-      swaySpeed: 0.2 + Math.random() * 0.4,
-      phase: Math.random() * Math.PI * 2,
-      angle: Math.random() * Math.PI * 2,
-      spin: -0.35 + Math.random() * 0.7,
-    };
-  }
-
-  function resetFlake(flake) {
-    flake.x = Math.random() * state.width;
-    flake.y = -20 - Math.random() * 40;
-    flake.r = 0.8 + Math.random() * 2.4;
-    flake.vy = 18 + Math.random() * 28;
-    flake.swayAmp = 10 + Math.random() * 28;
-    flake.swaySpeed = 0.2 + Math.random() * 0.45;
-    flake.phase = Math.random() * Math.PI * 2;
-    flake.angle = Math.random() * Math.PI * 2;
-    flake.spin = -0.35 + Math.random() * 0.7;
-  }
-
-  function resize() {
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cssW = window.innerWidth;
-    const cssH = window.innerHeight;
-    canvas.width = Math.floor(cssW * state.dpr);
-    canvas.height = Math.floor(cssH * state.dpr);
-    canvas.style.width = cssW + "px";
-    canvas.style.height = cssH + "px";
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(state.dpr, state.dpr);
-    state.width = cssW;
-    state.height = cssH;
-    state.binWidth = Math.max(2, Math.floor(4 * state.dpr)) / state.dpr;
-    const binCount = Math.max(1, Math.ceil(state.width / state.binWidth));
-    state.bins = new Array(binCount).fill(0);
-    if (!state.flakes.length) {
-      for (let i = 0; i < targetFlakes; i++) {
-        state.flakes.push(createFlake(Math.random() * state.width, Math.random() * state.height));
-      }
-    } else {
-      state.flakes.forEach((flake) => {
-        flake.x = Math.random() * state.width;
-        flake.y = Math.random() * state.height;
-      });
-    }
-  }
-
-  function groundHeight(px) {
-    if (!state.bins.length) {
-      return 0;
-    }
-    const idx = Math.max(0, Math.min(state.bins.length - 1, Math.floor(px / state.binWidth)));
-    return state.bins[idx];
-  }
-
-  function addSnow(px, amount) {
-    if (!state.bins.length) {
-      return;
-    }
-    const idx = Math.floor(px / state.binWidth);
-    for (let k = -2; k <= 2; k++) {
-      const j = idx + k;
-      if (j < 0 || j >= state.bins.length) continue;
-      const weight = k === 0 ? 1 : Math.abs(k) === 1 ? 0.65 : 0.35;
-      state.bins[j] = Math.min(state.height * 0.35, state.bins[j] + amount * weight);
-    }
-    const center = Math.max(1, Math.min(state.bins.length - 2, idx));
-    state.bins[center] = (state.bins[center - 1] + state.bins[center] + state.bins[center + 1]) / 3;
-  }
-
-  function drawGround() {
-    if (!state.bins.length) {
-      return;
-    }
-    const maxSnow = state.bins.reduce((m, v) => (v > m ? v : m), 0);
-    if (maxSnow <= 0.5) {
-      return;
-    }
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, state.height);
-    for (let i = 0; i < state.bins.length; i++) {
-      const x = i * state.binWidth;
-      const y = state.height - state.bins[i];
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(state.width, state.height);
-    ctx.closePath();
-
-    const fadeTop = Math.max(state.height - maxSnow - 20, state.height - 220);
-    const gradient = ctx.createLinearGradient(0, state.height, 0, fadeTop);
-    gradient.addColorStop(0, "rgba(255,255,255,0.95)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fill();
-
-    ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function update(dt) {
-    const wind = Math.sin(state.elapsed * 0.12) * 6;
-    for (let i = 0; i < state.flakes.length; i++) {
-      const flake = state.flakes[i];
-      flake.y += flake.vy * dt;
-      flake.x += wind * dt + Math.sin(flake.phase + state.elapsed * flake.swaySpeed) * flake.swayAmp * dt * 0.6;
-      flake.angle += flake.spin * dt;
-
-      if (flake.x < -20) flake.x = state.width + 20;
-      if (flake.x > state.width + 20) flake.x = -20;
-
-      const groundY = state.height - groundHeight(flake.x);
-      if (flake.y + flake.r >= groundY) {
-        addSnow(flake.x, flake.r * 4);
-        resetFlake(flake);
-        continue;
-      }
-      if (flake.y - flake.r > state.height + 40) {
-        resetFlake(flake);
-      }
-    }
-  }
-
-  function drawFlakes() {
-    ctx.save();
-    for (let i = 0; i < state.flakes.length; i++) {
-      drawStylizedFlake(state.flakes[i]);
-    }
-    ctx.restore();
-  }
-
-  function drawArmSegments(context, length) {
-    const branch1 = -length * 0.58;
-    const branch2 = -length * 0.82;
-    context.moveTo(0, 0);
-    context.lineTo(0, -length);
-    context.moveTo(0, branch1);
-    context.lineTo(length * 0.28, branch1 + length * 0.22);
-    context.moveTo(0, branch1);
-    context.lineTo(-length * 0.28, branch1 + length * 0.22);
-    context.moveTo(0, branch2);
-    context.lineTo(length * 0.22, branch2 + length * 0.18);
-    context.moveTo(0, branch2);
-    context.lineTo(-length * 0.22, branch2 + length * 0.18);
-  }
-
-  function drawHexPath(context, radius) {
-    for (let i = 0; i <= 6; i++) {
-      const ang = Math.PI / 6 + (i * Math.PI) / 3;
-      const x = Math.cos(ang) * radius;
-      const y = Math.sin(ang) * radius;
-      if (i === 0) {
-        context.moveTo(x, y);
-      } else {
-        context.lineTo(x, y);
-      }
-    }
-  }
-
-  function drawStylizedFlake(flake) {
-    const size = 6 + flake.r * 4.5;
-    const alpha = Math.min(0.95, 0.35 + flake.r * 0.2);
-    ctx.save();
-    ctx.translate(flake.x, flake.y);
-    ctx.rotate(flake.angle);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
-
-    ctx.lineWidth = Math.max(0.6, size * 0.12);
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.rotate((Math.PI * 2 * i) / 6);
-      drawArmSegments(ctx, size);
-      ctx.restore();
-    }
-    ctx.stroke();
-
-    const inner = size * 0.55;
-    ctx.lineWidth = Math.max(0.5, size * 0.08);
-    ctx.beginPath();
-    drawHexPath(ctx, inner);
-    ctx.stroke();
-
-    const diagX = Math.cos(Math.PI / 6) * inner;
-    const diagY = Math.sin(Math.PI / 6) * inner;
-    ctx.beginPath();
-    ctx.moveTo(0, -inner);
-    ctx.lineTo(0, inner);
-    ctx.moveTo(-diagX, -diagY);
-    ctx.lineTo(diagX, diagY);
-    ctx.moveTo(-diagX, diagY);
-    ctx.lineTo(diagX, -diagY);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function loop(now) {
-    if (!state.running) {
-      return;
-    }
-    const dt = Math.min(0.05, (now - state.last) / 1000);
-    state.last = now;
-    state.elapsed += dt;
-    ctx.clearRect(0, 0, state.width, state.height);
-    update(dt);
-    drawFlakes();
-    drawGround();
-    state.raf = requestAnimationFrame(loop);
-  }
-
-  window.addEventListener("resize", resize);
-  resize();
-  loop(performance.now());
-
-  return () => {
-    state.running = false;
-    if (state.raf) {
-      cancelAnimationFrame(state.raf);
-    }
-    window.removeEventListener("resize", resize);
-  };
+  const day = resolvePageDay();
+  teardownWeather = Weather.mount(holder, {
+    themeId: themeForDay(day).id,
+    day,
+    doors: Array.from(grid.querySelectorAll(".door")),
+  });
 }
 
 applyPageTheme(resolvePageTheme());
 renderDoors();
 updateCompletionState();
 registerEvents();
-initSnow();
+initWeather();
 bootstrapUnlockedPreviews();
 initDateGate();
 
@@ -773,18 +515,30 @@ function isDayUnlocked(day) {
   return day <= maxActiveDay;
 }
 
-// Page theme follows the calendar date (client clock until the server date arrives).
-function resolvePageTheme() {
+// Page theme and weather follow the calendar date (client clock until the server date arrives).
+// Testing: ?day=N previews day N, ?theme=theme-N the first day of that theme (see themes.js).
+function resolvePageDay() {
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const override = readThemeOverride(!ENFORCE_SERVER_DATE_LIMIT || isLocal);
   if (override) {
-    return override;
+    const dayParam = Number(new URLSearchParams(window.location.search).get("day"));
+    return Number.isInteger(dayParam) && dayParam >= 1 && themeForDay(dayParam).id === override.id
+      ? Math.min(dayParam, 24)
+      : override.startDay;
   }
-  const day =
-    ENFORCE_SERVER_DATE_LIMIT && dateGateReady
-      ? maxActiveDay
-      : deriveMaxActiveDay(createCalendarInfoFromDate(new Date()));
-  return themeForDay(day);
+  return Math.min(
+    Math.max(
+      ENFORCE_SERVER_DATE_LIMIT && dateGateReady
+        ? maxActiveDay
+        : deriveMaxActiveDay(createCalendarInfoFromDate(new Date())),
+      1
+    ),
+    24
+  );
+}
+
+function resolvePageTheme() {
+  return themeForDay(resolvePageDay());
 }
 
 async function initDateGate() {
@@ -800,6 +554,7 @@ async function initDateGate() {
   } finally {
     dateGateReady = true;
     applyPageTheme(resolvePageTheme());
+    initWeather();
     applyDoorLockState();
   }
 }
