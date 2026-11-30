@@ -9,7 +9,7 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 
 ## Obsah
 
-- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `gamesize.js`, `postavicky.js` – samotný kalendář (statický web bez buildu).
+- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `analytics.js`, `gamesize.js`, `postavicky.js` – samotný kalendář (statický web bez buildu). `analytics.js` posílá do Simple Analytics jen pár událostí bez osobních údajů (`den_odemcen`, `hra_spustena`, `finale_odemceno`, `puzzle_slozeno`, `okno_kliknuti`).
 - `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
 - `okno/` – animace „okno do adventu“ pro QR kód z plakátů (součást ostrého webu, viz [Okno](#okno-animace-pro-plakáty)).
