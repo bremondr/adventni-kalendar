@@ -1401,8 +1401,17 @@ function applyFooterRobotTransforms() {
   }
   const state = footerRobotState;
   footerRobot.style.left = `${state.robotX}px`;
-  footerRobot.style.transform = `translate3d(0, ${-state.robotY}px, 0)`;
+  const flip = state.facing === "left" ? " scaleX(-1)" : "";
+  footerRobot.style.transform = `translate3d(0, ${-state.robotY}px, 0)${flip}`;
   footerRobot.classList.toggle("robot-left", state.facing === "left");
+  // sprite frames: 0-2 walking, 4 standing, 7 in the air
+  let frame = 4;
+  if (state.robotY > 0.5) {
+    frame = 7;
+  } else if (Math.abs(state.robotVX) > 0.1) {
+    frame = Math.floor(state.robotX / 8) % 3;
+  }
+  footerRobot.style.setProperty("--frame", String(frame));
   footerText.style.left = `${state.textX}px`;
 }
 
