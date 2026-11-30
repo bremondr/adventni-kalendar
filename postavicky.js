@@ -127,11 +127,23 @@
     measureSprites();
     measureFrame();
     textState.x = maxTextX() / 2;
-    const blueLeft = Math.random() < 0.5;
-    chars.forEach((c, i) => {
-      const left = (i === 0) === blueLeft;
-      c.x = left ? 0 : Math.max(env.width - c.fw, 0);
-      c.facing = left ? 1 : -1;
+    // Each character starts somewhere random: on the strip at the bottom, or on the left or right wall.
+    chars.forEach((c) => {
+      const maxX = Math.max(env.width - c.fw, 0);
+      const spot = Math.random();
+      if (spot < 1 / 3) {
+        c.x = Math.random() * maxX;
+        c.facing = Math.random() < 0.5 ? 1 : -1;
+        return;
+      }
+      const side = spot < 2 / 3 ? -1 : 1;
+      const minCy = c.fw / 2;
+      const maxCy = Math.max(Math.min(env.floor, window.innerHeight) - c.fw / 2, minCy); // keep it on screen
+      c.wall = side;
+      c.grounded = false;
+      c.climbDir = Math.random() < 0.5 ? -1 : 1;
+      c.cy = minCy + Math.random() * (maxCy - minCy);
+      c.x = side < 0 ? 0 : maxX;
     });
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
