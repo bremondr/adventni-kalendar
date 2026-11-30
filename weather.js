@@ -119,7 +119,7 @@ const Weather = (() => {
         const j = idx + k;
         if (j < 0 || j >= bins.length) continue;
         const weight = 1 - Math.abs(k) / (spread + 1);
-        bins[j] = Math.min(env.height * 0.12, bins[j] + leaf.size * 0.22 * weight);
+        bins[j] = Math.min(env.height * 0.2, bins[j] + leaf.size * 0.55 * weight);
       }
       const center = Math.max(1, Math.min(bins.length - 2, idx));
       bins[center] = (bins[center - 1] + bins[center] + bins[center + 1]) / 3;
@@ -137,7 +137,7 @@ const Weather = (() => {
       // later days of the week start with a thicker pile
       bins = new Array(Math.max(1, Math.ceil(env.width / binWidth))).fill(0);
       landed = [];
-      const base = clamp((day - 1) / 5, 0, 1) * 26;
+      const base = 14 + clamp((day - 1) / 5, 0, 1) * 34;
       for (let i = 0; i < bins.length; i++) {
         bins[i] = base * (0.6 + 0.4 * Math.sin(i * 0.31) * Math.sin(i * 0.083 + 1));
       }
@@ -505,6 +505,11 @@ const Weather = (() => {
       resize() {
         binWidth = Math.max(2, Math.floor(4 * env.dpr)) / env.dpr;
         bins = new Array(Math.max(1, Math.ceil(env.width / binWidth))).fill(0);
+        // a bed of snow to start with, deeper later in the week
+        const bed = 10 + ((day - 1) % 6) * 7;
+        for (let i = 0; i < bins.length; i++) {
+          bins[i] = bed * (0.7 + 0.3 * Math.sin(i * 0.23) * Math.sin(i * 0.071 + 2));
+        }
         if (!flakes.length) {
           for (let i = 0; i < targetFlakes; i++) {
             flakes.push(createFlake(Math.random() * env.width, Math.random() * env.height));
@@ -527,7 +532,7 @@ const Weather = (() => {
           if (flake.x > env.width + 20) flake.x = -20;
           const groundY = env.floorY - groundHeight(flake.x);
           if (flake.y + flake.r >= groundY) {
-            addSnow(flake.x, flake.r * 4);
+            addSnow(flake.x, flake.r * 8);
             resetFlake(flake);
             continue;
           }
