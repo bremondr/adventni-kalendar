@@ -33,9 +33,10 @@ tomu, odkud se bude číst). Zkontroluj, že se otevře správná stránka. Auto
 ## OG obrázek s QR (`og/`)
 
 `og/og-advent-2026-qr-graficky-vecer.png` (1200 × 630) je OG obrázek kalendáře (`og/og-advent-2026.png`, kopie z
-`grafit-games-web/assets/`) s bílou kartou, na které je QR `qr/okno-graficky-vecer.*` s `?utm_source=graficky-vecer`.
+`grafit-games-web/assets/`), u kterého je textový sloupec posunutý nahoru a vlevo dole je QR `?utm_source=graficky-vecer`
+(bez popisku, mimo obrázek okna). Texty se přesouvají jako hotové pixely, písmo zůstává stejné.
 Je na promítání a sdílení z Grafického večera; **nepatří do `og:image`** webu (tam zůstává bez QR). Obnova:
-`python promo/og/build.py` (Pillow, font Segoe UI Bold z Windows).
+`pip install pillow segno numpy opencv-python-headless`, pak `python promo/og/build.py`.
 
 ## Plakát (`poster/`)
 
