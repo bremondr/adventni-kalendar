@@ -104,6 +104,7 @@ function resetModalState() {
   unlockHint.style.display = "none";
   setGamePanelHidden(false);
   replayGameLink.hidden = true;
+  replayingSolved = false;
 }
 
 function base64ToArrayBuffer(str) {
@@ -493,6 +494,8 @@ function syncFullscreenButton() {
   fullscreenButton.textContent = on ? "Zavřít celou obrazovku" : "Celá obrazovka";
 }
 
+let replayingSolved = false; // the game on the stage was started from a solved day
+
 function setupGameSizing() {
   gameToolbar.hidden = true;
   if (touchGame()) {
@@ -513,7 +516,19 @@ function setupGameSizing() {
       setGamePanelHidden(false);
       setGameSource(currentDay);
       updateGameSize();
+      replayingSolved = true;
       window.TouchControls.setStage(true);
+    });
+    // Leaving the stage after replaying a solved day brings the unlocked picture back.
+    window.addEventListener("touchstage", (event) => {
+      if (event.detail.on || !replayingSolved) {
+        return;
+      }
+      replayingSolved = false;
+      const day = currentDay;
+      if (day != null && storedPasswords[day]) {
+        showImageForPassword(storedPasswords[day], day).catch((error) => console.warn("Showing the picture failed.", error));
+      }
     });
   } else {
     if (!document.fullscreenEnabled) {
