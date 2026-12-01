@@ -258,8 +258,8 @@ def check_okno(site: Path):
     for prop in ("og:title", "og:description", "og:image", "og:url"):
         if f'property="{prop}"' not in html:
             problems.append(f"okno/index.html: missing <meta property=\"{prop}\">")
-    if 'content="https://grafit.games/assets/og-advent-2026.png"' not in html:
-        problems.append("okno/index.html: og:image must be https://grafit.games/assets/og-advent-2026.png")
+    if 'content="https://grafit.games/assets/og-advent-2026-v2.png"' not in html:
+        problems.append("okno/index.html: og:image must be https://grafit.games/assets/og-advent-2026-v2.png")
     for f in (ROOT / "okno").iterdir():
         if re.search(r"demo", f.read_text(encoding="utf-8-sig", errors="replace"), re.I):
             problems.append(f"okno/{f.name}: mentions 'demo' (the page is public, not a demo)")
