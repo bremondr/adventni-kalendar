@@ -20,6 +20,8 @@ TARGETS = {
     "okno-plakat": "https://grafit.games/calendar/2026/okno/?utm_source=plakat",
     # Grafický večer, 1. 12. 2026: the same page with its own source, shown in Simple Analytics as "graficky-vecer".
     "okno-graficky-vecer": "https://grafit.games/calendar/2026/okno/?utm_source=graficky-vecer",
+    # The TV version of the OG image (shown on a screen, 16:9): its own source "televize".
+    "okno-televize": "https://grafit.games/calendar/2026/okno/?utm_source=televize",
     "okno-staging": "https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/",
 }
 ERROR = "q"        # 25 % recoverable; the codes are small, so the extra robustness is cheap

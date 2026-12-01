@@ -9,6 +9,7 @@ Nic z `promo/` se nenasazuje na web (`tools/build.py` ho nekopíruje). Cíl vše
 | ostrá | <https://grafit.games/calendar/2026/okno/> |
 | na plakát | <https://grafit.games/calendar/2026/okno/?utm_source=plakat> (stejná stránka, jen se jménem zdroje, aby Simple Analytics rozlišil návštěvy z papíru; v dashboardu je jako zdroj `plakat`) |
 | Grafický večer 1. 12. 2026 | <https://grafit.games/calendar/2026/okno/?utm_source=graficky-vecer> (zdroj `graficky-vecer`, stejný princip jako u plakátu) |
+| televize (OG obrázek 16:9 na obrazovku) | <https://grafit.games/calendar/2026/okno/?utm_source=televize> (zdroj `televize`) |
 | staging (zkoušení) | <https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/> |
 
 Tlačítko na konci příběhu vede na `/calendar/` (grafit.games) nebo `../` (jinde); viz README v kořeni, kapitola Okno.
@@ -35,7 +36,9 @@ tomu, odkud se bude číst). Zkontroluj, že se otevře správná stránka. Auto
 `og/og-advent-2026-qr-graficky-vecer.png` (1200 × 630) je OG obrázek kalendáře (`og/og-advent-2026.png`, kopie z
 `grafit-games-web/assets/`), u kterého je textový sloupec posunutý nahoru a vlevo dole je QR `?utm_source=graficky-vecer`
 (bez popisku, mimo obrázek okna). Texty se přesouvají jako hotové pixely, písmo zůstává stejné.
-Je na promítání a sdílení z Grafického večera; **nepatří do `og:image`** webu (tam zůstává bez QR). Obnova:
+Druhá varianta, `og/og-advent-2026-qr-televize-16x9.png` (1920 × 1080, 16:9), je na obrazovku a má QR s `?utm_source=televize`
+(větší QR; 16:9 vznikne protažením pruhu čisté oblohy o 45 px, pak se obrázek zvětší, takže je o něco měkčí než originál).
+První varianta je na promítání a sdílení z Grafického večera; **nepatří do `og:image`** webu (tam zůstává bez QR). Obnova:
 `pip install pillow segno numpy opencv-python-headless`, pak `python promo/og/build.py`.
 
 ## Plakát (`poster/`)
