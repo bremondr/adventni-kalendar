@@ -142,6 +142,14 @@ games/7/
 (Ukázková hra dne 1 má místo `index` jméno projektu, např. `advent-calendar.js`. To je v pořádku:
 důležité je, aby `index.html` ukazoval na soubory, které leží vedle něj.)
 
+### Ikona hry
+
+Ikonka v záložce prohlížeče (u přímého odkazu na hru) je ta, kterou Godot vygeneruje z ikony projektu.
+Dej do každé hry naši: [`docs/ikona/ikona-hry.png`](ikona/ikona-hry.png) (modrá postavička, 256×256,
+průhledné pozadí). V Godotu: `Project > Project Settings > Application > Config > Icon`, a v exportu
+`Web` nech `Icon` prázdné (použije se ikona projektu). Export z ní sám udělá `*.icon.png` a
+`*.apple-touch-icon.png`; nech je ležet vedle `index.html`. Výchozí ikona Godotu (robot) je jen zástupná.
+
 ### Jak hra ukáže slovo
 
 Hra na konci ukáže hráči **jedno slovo**: nápisem na obrazovce, odměnou za level nebo poskládaným
