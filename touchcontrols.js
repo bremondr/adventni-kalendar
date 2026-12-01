@@ -136,9 +136,13 @@
     if (!pad) {
       return;
     }
+    const was = stage;
     stage = on;
     releaseAll();
     place();
+    if (was !== on) {
+      global.dispatchEvent(new CustomEvent("touchstage", { detail: { on } }));
+    }
   }
 
   // In full screen only the game shell is visible, so the pad moves into it and floats over the game.
