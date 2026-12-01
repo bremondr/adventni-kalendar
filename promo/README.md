@@ -8,6 +8,7 @@ Nic z `promo/` se nenasazuje na web (`tools/build.py` ho nekopíruje). Cíl vše
 |---|---|
 | ostrá | <https://grafit.games/calendar/2026/okno/> |
 | na plakát | <https://grafit.games/calendar/2026/okno/?utm_source=plakat> (stejná stránka, jen se jménem zdroje, aby Simple Analytics rozlišil návštěvy z papíru; v dashboardu je jako zdroj `plakat`) |
+| Grafický večer 1. 12. 2026 | <https://grafit.games/calendar/2026/okno/?utm_source=graficky-vecer> (zdroj `graficky-vecer`, stejný princip jako u plakátu) |
 | staging (zkoušení) | <https://bremondr.github.io/adventni-kalendar/calendar/2026/okno/> |
 
 Tlačítko na konci příběhu vede na `/calendar/` (grafit.games) nebo `../` (jinde); viz README v kořeni, kapitola Okno.
@@ -28,6 +29,13 @@ python promo/make_qr.py
 **Před tiskem vždy otestuj QR telefonem z vytištěného papíru** (ideálně dvěma různými telefony, z odstupu odpovídajícího
 tomu, odkud se bude číst). Zkontroluj, že se otevře správná stránka. Automaticky bylo ověřeno jen dekódování obrázků
 (OpenCV), ne tisk ani telefon. Pozor: QR s kratší adresou je jednodušší a čitelnější, adresu proto bez důvodu neprodlužuj.
+
+## OG obrázek s QR (`og/`)
+
+`og/og-advent-2026-qr-graficky-vecer.png` (1200 × 630) je OG obrázek kalendáře (`og/og-advent-2026.png`, kopie z
+`grafit-games-web/assets/`) s bílou kartou, na které je QR `qr/okno-graficky-vecer.*` s `?utm_source=graficky-vecer`.
+Je na promítání a sdílení z Grafického večera; **nepatří do `og:image`** webu (tam zůstává bez QR). Obnova:
+`python promo/og/build.py` (Pillow, font Segoe UI Bold z Windows).
 
 ## Plakát (`poster/`)
 
