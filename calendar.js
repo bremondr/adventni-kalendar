@@ -499,6 +499,22 @@ function setupGameSizing() {
     fullscreenButton.textContent = "Hrát na šířku";
     fullscreenButton.removeAttribute("aria-pressed");
     fullscreenButton.addEventListener("click", () => window.TouchControls.setStage(true));
+    // After the day is solved, "play again in a new window" starts the game again on the stage instead.
+    replayGameLink.textContent = "Hrát znovu na šířku";
+    replayGameLink.removeAttribute("target");
+    replayGameLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (currentDay == null) {
+        return;
+      }
+      dayImage.hidden = true;
+      dayImage.setAttribute("aria-hidden", "true");
+      replayGameLink.hidden = true;
+      setGamePanelHidden(false);
+      setGameSource(currentDay);
+      updateGameSize();
+      window.TouchControls.setStage(true);
+    });
   } else {
     if (!document.fullscreenEnabled) {
       fullscreenButton.hidden = true; // e.g. iPhone Safari: no Fullscreen API for elements
