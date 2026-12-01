@@ -1,7 +1,6 @@
 {
   "_note": "Days whose game, image or finale is still a PLACEHOLDER. Not deployed. tools/check.py --release fails while a day that is open today is listed here. Remove the day when the real content replaces it (see docs/pokyny-pro-agenta.md).",
   "games": [
-    2,
     3,
     4,
     5,
