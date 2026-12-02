@@ -27,7 +27,7 @@ VARIANTS = {
     "televize": dict(out="og-advent-2026-qr-televize-16x9.png", stretch=True, final=(1920, 1080),
                      qr_px=8, qr_xy=(78, 682), side_x=308, side_dy=30),
     # Flyer (A3/A4 landscape, 1 : sqrt 2): base without QR; letak.py scales it to 300 dpi and draws the QR.
-    "letak": dict(out="_letak-base.png", stretch=True, final=None, qr=False, extra=219, text_dy=70, side_x=349, side_dy=110),
+    "letak": dict(out="_letak-base.png", stretch=True, final=None, qr=False, extra=219, text_dy=70, side_x=349, side_dy=269),
 }
 URL = "https://grafit.games/calendar/2026/okno/?utm_source={}"
 SKY = (240, 328)                # rows of plain sky that are stretched for 16:9 (below the comet, above the crossbar)
