@@ -26,6 +26,8 @@ VARIANTS = {
                            qr_px=4, qr_xy=(49, 410), side_x=279),
     "televize": dict(out="og-advent-2026-qr-televize-16x9.png", stretch=True, final=(1920, 1080),
                      qr_px=8, qr_xy=(78, 682), side_x=308, side_dy=30),
+    # Flyer (A3/A4 landscape, 1 : sqrt 2): base without QR; letak.py scales it to 300 dpi and draws the QR.
+    "letak": dict(out="_letak-base.png", stretch=True, final=None, qr=False, extra=219, text_dy=70, side_x=349, side_dy=269),
 }
 URL = "https://grafit.games/calendar/2026/okno/?utm_source={}"
 SKY = (240, 328)                # rows of plain sky that are stretched for 16:9 (below the comet, above the crossbar)
@@ -48,7 +50,8 @@ def build(name: str, cfg: dict, img: Image.Image, text: np.ndarray, clean: np.nd
     base = clean
     if cfg["stretch"]:
         y0, y1 = SKY
-        band = cv2.resize(clean[y0:y1], (clean.shape[1], y1 - y0 + EXTRA), interpolation=cv2.INTER_CUBIC)
+        extra = cfg.get("extra", EXTRA)
+        band = cv2.resize(clean[y0:y1], (clean.shape[1], y1 - y0 + extra), interpolation=cv2.INTER_CUBIC)
         base = np.concatenate([clean[:y0], band, clean[y1:]])
     out = Image.fromarray(base)
 
@@ -60,12 +63,16 @@ def build(name: str, cfg: dict, img: Image.Image, text: np.ndarray, clean: np.nd
         out.paste(img.crop(box), (new_x, new_y - PAD), alpha)
 
     for rows, y in STRIPS:
-        move(rows, y, 40, LEFT, 40)
+        move(rows, y + cfg.get("text_dy", 0), 40, LEFT, 40)
     for rows, y in SIDE:
         move(rows, y + cfg.get("side_dy", 0), 60, 400, cfg["side_x"])
     if cfg["final"]:
         out = out.resize(cfg["final"], Image.LANCZOS)
 
+    if not cfg.get("qr", True):
+        out.save(HERE / cfg["out"], optimize=True)
+        print(f"{cfg['out']}: {out.size[0]}x{out.size[1]}, no QR")
+        return
     url = URL.format(name)
     qr = segno.make(url, error="q", micro=False, boost_error=False)
     tmp = HERE / "_qr.png"
