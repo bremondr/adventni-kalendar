@@ -2,13 +2,14 @@ name: Release to grafit.games
 
 # Puts the calendar live on https://grafit.games/ by replacing calendar/2026/ in
 # bremondr/grafit-games-web and committing to its main branch (GitHub Pages then
-# publishes it). Only the days that are open today (Prague time) are published, so
-# a game never reaches the website before its date.
+# publishes it). Only the days that are open today (Prague time) are published, plus the
+# next day from 22:00 Prague time (LEAD_HOURS), so the new day is already on the website
+# when midnight comes even if GitHub delays the scheduled run. The calendar itself keeps
+# the door locked until the date (calendar.js), so the early files only exist, nobody gets in.
 #
 # Runs when:
 #   - the `release` branch is pushed (you merged main into release),
-#   - every hour during December, which opens each new day shortly after midnight
-#     (nothing is committed when nothing changed),
+#   - every hour during December (nothing is committed when nothing changed),
 #   - started by hand from the Actions tab.
 # The content always comes from the `release` branch, also for the scheduled runs
 # (those run the copy of this file that is on main, so keep main and release in sync).
@@ -49,9 +50,10 @@ jobs:
       - name: Work out which days are open (Prague time)
         id: days
         run: |
-          DAY=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import unlock; print(unlock.days_open())")
+          LEAD_HOURS=2
+          DAY=$(python3 -c "import sys, datetime; sys.path.insert(0, 'tools'); import unlock; from zoneinfo import ZoneInfo; now = datetime.datetime.now(ZoneInfo('Europe/Prague')) + datetime.timedelta(hours=$LEAD_HOURS); print(unlock.days_open(now.date()))")
           echo "through=$DAY" >> "$GITHUB_OUTPUT"
-          echo "Days open today: 1..$DAY"
+          echo "Days published (open today, plus the next one from ${LEAD_HOURS} h before midnight): 1..$DAY"
 
       # The strict check refuses to go live with the date lock off, or when a day
       # that is open today is missing or half-done.
