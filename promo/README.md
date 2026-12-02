@@ -41,6 +41,14 @@ Druhá varianta, `og/og-advent-2026-qr-televize-16x9.png` (1920 × 1080, 16:9), 
 První varianta je na promítání a sdílení z Grafického večera; **nepatří do `og:image`** webu (tam zůstává bez QR). Obnova:
 `pip install pillow segno numpy opencv-python-headless`, pak `python promo/og/build.py`.
 
+### Leták z televizního plakátu (`og/letak.py`)
+
+`og/out-letak/letak-a3.{pdf,png}` (420 × 297 mm) a `letak-a4.{pdf,png}` (297 × 210 mm) jsou na šířku, 300 dpi. Je to televizní plakát
+protažený na poměr A (`python promo/og/build.py` udělá základ `_letak-base.png` bez QR, `python promo/og/letak.py` ho zvětší a dokreslí
+QR `?utm_source=letak`, zdroj `letak` v Simple Analytics). QR je velký 95 mm (A3) a 69 mm (A4), kreslí se až po zvětšení, takže je ostrý.
+Scéna a text jsou rastr 1200 px zvětšený na tisk, proto je o něco měkčí než vektor (poznat jde u textu zblízka). Bez spadávky.
+**Před tiskem otestuj QR telefonem z papíru.**
+
 ## Plakát (`poster/`)
 
 Zdroj: `poster/poster.html` (CSS) + `poster/build.py` (dosadí obsah a velikost, vykreslí přes headless Edge).
