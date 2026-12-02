@@ -41,7 +41,7 @@ def main() -> None:
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, card.size[0] - 1, card.size[1] - 1), 3 * px, fill=255)
         out.paste(card, (round(QR_XY[0] * k), round(QR_XY[1] * k)), mask)
         out.save(OUT / f"letak-{name}.png", optimize=True, dpi=(DPI, DPI))
-        out.save(OUT / f"letak-{name}.pdf", "PDF", resolution=DPI)
+        out.save(OUT / f"letak-{name}.pdf", "PDF", resolution=DPI, quality=98, subsampling=0)  # JPEG inside, almost lossless
         print(f"letak-{name}: {w}x{h} px, QR {card.size[0]} px ({card.size[0] / DPI * 25.4:.0f} mm), {modules} modules x {px} px  <- {URL}")
 
 
