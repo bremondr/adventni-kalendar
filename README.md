@@ -9,7 +9,7 @@ web [grafit.games](https://grafit.games/) žije v repozitáři
 
 ## Obsah
 
-- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `analytics.js`, `gamesize.js`, `touchcontrols.js`, `postavicky.js` – samotný kalendář (statický web bez buildu). `analytics.js` posílá do Simple Analytics jen pár událostí bez osobních údajů (`den_odemcen`, `hra_spustena`, `finale_odemceno`, `puzzle_slozeno`, `okno_kliknuti`). `touchcontrols.js` dělá hry ovladatelné na telefonu: tlačítko Hrát na šířku otevře scénu přes celou obrazovku s klávesami po stranách (šipky, Mezerník, Tab, R; Esc scénu zavře), které posílají hře stejné události jako klávesnice; na počítači se nezobrazuje, vynutit jde `?touch=1`.
+- `index.html`, `calendar.css`, `calendar.js`, `themes.js`, `analytics.js`, `gamesize.js`, `touchcontrols.js`, `postavicky.js` – samotný kalendář (statický web bez buildu). `analytics.js` posílá do Simple Analytics jen pár událostí bez osobních údajů (`den_odemcen`, `hra_spustena`, `finale_odemceno`, `puzzle_slozeno`, `okno_kliknuti`). `touchcontrols.js` dělá hry ovladatelné na telefonu: tlačítko Hrát na šířku otevře scénu přes celou obrazovku s klávesami po stranách (šipky, Mezerník, Tab, Q, R; Esc scénu zavře), které posílají hře stejné události jako klávesnice; na počítači se nezobrazuje, vynutit jde `?touch=1`.
 - `games/<den>/` – hra pro každý den (Godot 4 Web export: `index.html` a soubory enginu a packu vedle něj; kalendář ho ukazuje v iframe).
 - `images/<den>.json`, `messages/finale.json` – zašifrované obrázky a závěrečná zpráva.
 - `okno/` – animace „okno do adventu“ pro QR kód z plakátů (součást ostrého webu, viz [Okno](#okno-animace-pro-plakáty)).
